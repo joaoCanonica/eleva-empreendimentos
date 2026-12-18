@@ -3,6 +3,26 @@ import Base from '../layouts/Base.astro';
 import HeroEntrada from '../components/HeroEntrada.astro';
 import { essenza } from '../content/empreendimentos/essenza-residence';
 import { SITE } from '../config/site';
+import TrilhoCota, { type SecaoTrilho } from '../components/TrilhoCota.astro';
+import Manifesto from '../components/home/Manifesto.astro';
+import Fatos from '../components/home/Fatos.astro';
+import PlantasTeaser from '../components/home/PlantasTeaser.astro';
+import ObraTeaser from '../components/home/ObraTeaser.astro';
+import LocalizacaoTeaser from '../components/home/LocalizacaoTeaser.astro';
+import ElevaTeaser from '../components/home/ElevaTeaser.astro';
+import CtaFinal from '../components/home/CtaFinal.astro';
+
+/** Trilho: o térreo é o hero; cada seção sobe um nível; o CTA é a cobertura. */
+const secoes: SecaoTrilho[] = [
+  { id: 'inicio', nivel: '+0,00', rotulo: 'Início' },
+  { id: 'manifesto', nivel: 'Nív. 1', rotulo: 'Manifesto' },
+  { id: 'fatos', nivel: 'Nív. 2', rotulo: 'Fatos' },
+  { id: 'plantas', nivel: 'Nív. 3', rotulo: 'Plantas' },
+  { id: 'obra', nivel: 'Nív. 4', rotulo: 'Obra' },
+  { id: 'localizacao', nivel: 'Nív. 5', rotulo: 'Localização' },
+  { id: 'eleva', nivel: 'Nív. 6', rotulo: 'A Eleva' },
+  { id: 'contato', nivel: 'Cobertura', rotulo: 'Contato' },
+];
 ---
 <Base
   titulo={`Essenza Residence · Apartamentos em Ituporanga/SC | ${SITE.nome}`}
@@ -22,12 +42,17 @@ import { SITE } from '../config/site';
 
   <HeroEntrada emp={essenza} />
 
-  <!-- Seções da home entram no Prompt 3 -->
-  <section id="plantas" class="grade proxima" aria-label="Próximas seções">
-    <p class="mono secundario">Plantas, obra, localização e a Eleva entram no Prompt 3.</p>
-  </section>
+  <Manifesto />
+  <Fatos emp={essenza} />
+  <PlantasTeaser emp={essenza} />
+  <ObraTeaser emp={essenza} />
+  <LocalizacaoTeaser emp={essenza} />
+  <ElevaTeaser />
+  <CtaFinal emp={essenza} />
+
+  <TrilhoCota secoes={secoes} />
 </Base>
 
-<style>
-  .proxima { padding-block: var(--secao); }
-</style>
+<script>
+  import '../scripts/revela';
+</script>

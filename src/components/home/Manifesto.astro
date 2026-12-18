@@ -1,0 +1,67 @@
+---
+/** 2 · MANIFESTO — render da portaria + paráfrase do post de 17/06/2026 (aviso até a Eleva aprovar). */
+import ImagemRender from '../ImagemRender.astro';
+import Cota from '../Cota.astro';
+import { textos } from '../../config/textos';
+import { exibivel } from '../../config/tipos';
+import { PRODUCAO } from '../../config/site';
+import { urlPublica } from '../../lib/midia';
+
+const manifesto = exibivel(textos.manifesto, PRODUCAO) ? textos.manifesto.v : null;
+const assinatura = urlPublica('brand/essenza-assinatura.svg');
+---
+<section id="manifesto" class="manifesto secao-adiada" aria-labelledby="manifesto-titulo">
+  <div class="manifesto__imagem" data-revela>
+    <ImagemRender
+      arquivo="fachada/portaria-letreiro-alta.jpg"
+      widths={[480, 720, 960, 1280]}
+      sizes="(min-width: 64rem) 50vw, 100vw"
+      legendaCompacta
+    />
+  </div>
+  <div class="manifesto__texto">
+    <Cota valor="Nív. 1" rotulo="Manifesto" linha led />
+    <h2 id="manifesto-titulo" class="visualmente-oculto">Manifesto</h2>
+    {manifesto ? (
+      <div class:list={['manifesto__frases', { 'manifesto__frases--aviso': textos.manifesto.s === 'aviso' }]}>
+        {manifesto.map((f, i) => <p class="manifesto__frase" data-revela style={`--i:${i}`}>{f}</p>)}
+        {textos.manifesto.s === 'aviso' && <p class="manifesto__marca mono">Rascunho · aguarda aprovação da Eleva</p>}
+      </div>
+    ) : null}
+    <img class="manifesto__assinatura" src={assinatura.url} alt={assinatura.item.alt} width="180" height="60" loading="lazy" decoding="async" data-revela />
+  </div>
+</section>
+
+<style>
+  .manifesto {
+    display: grid;
+    grid-template-columns: 1fr;
+    background: var(--gelo);
+  }
+  .manifesto__texto {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--e-5);
+    padding: var(--secao) var(--margem);
+  }
+  .manifesto__frases { display: grid; gap: var(--e-2); max-width: min(100%, 34rem); }
+  .manifesto__frases--aviso { outline: 1px dashed var(--vidro); outline-offset: var(--e-2); }
+  .manifesto__frase {
+    margin: 0;
+    font-family: var(--f-display);
+    font-size: var(--t-h2);
+    line-height: var(--lh-titulo);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .manifesto__marca { margin: 0; font-size: var(--t-micro); color: var(--tinta-2); text-transform: uppercase; }
+  .manifesto__assinatura { width: 9rem; height: auto; }
+  .manifesto__imagem :global(.render__legenda) { padding-inline: var(--margem); padding-bottom: var(--e-1); }
+  @media (min-width: 64rem) {
+    .manifesto { grid-template-columns: 1fr 1fr; min-height: 92svh; }
+    .manifesto__imagem :global(.render) { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+    .manifesto__imagem :global(.render picture) { min-height: 0; }
+    .manifesto__imagem :global(.render .render__img) { height: 100%; object-fit: cover; }
+  }
+</style>

@@ -1,0 +1,137 @@
+---
+/**
+ * TRILHO DE COTA — régua vertical fixa à direita (≥ 1024 px): scroll = altura.
+ * Uma marca por seção; rótulo Plex Mono da seção atual ("▽ NÍV. 3 · Plantas"); clicável.
+ * Mobile: vira um indicador fino de progresso no topo (CSS scroll-driven, sem JS).
+ */
+export interface SecaoTrilho { id: string; nivel: string; rotulo: string }
+interface Props { secoes: SecaoTrilho[] }
+const { secoes } = Astro.props;
+---
+<nav class="trilho" aria-label="Seções desta página" data-trilho>
+  <ol role="list">
+    {secoes.map((s, i) => (
+      <li style={`--i:${i}`}>
+        <a href={`#${s.id}`} data-trilho-link={s.id} aria-current={i === 0 ? 'location' : undefined}>
+          <span class="trilho__marca" aria-hidden="true"></span>
+          <span class="trilho__rotulo">
+            <svg viewBox="0 0 16 13" width="12" height="10" aria-hidden="true" focusable="false"><path d="M2.5 1.5h11L8 11z" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
+            <span class="trilho__nivel">{s.nivel}</span><span aria-hidden="true"> · </span>{s.rotulo}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+<div class="trilho-topo" aria-hidden="true"></div>
+
+<style>
+  .trilho { display: none; }
+  .trilho-topo {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 25;
+    height: 2px;
+    background: var(--led);
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .trilho-topo { animation: trilho-progresso linear both; animation-timeline: scroll(root block); }
+    }
+  }
+  @supports not (animation-timeline: scroll()) { .trilho-topo { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .trilho-topo { display: none; } }
+  @keyframes trilho-progresso { to { transform: scaleX(1); } }
+
+  @media (min-width: 64rem) {
+    .trilho-topo { display: none; }
+    .trilho {
+      --cor: var(--navy);
+      display: block;
+      position: fixed;
+      z-index: 15;
+      right: clamp(0.75rem, 1.6vw, 1.75rem);
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--cor);
+      transition: color var(--d-media) var(--ease-arq);
+    }
+    .trilho[data-tom='escuro'] { --cor: var(--gelo); }
+    .trilho ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column-reverse; /* o térreo embaixo: subir a página = subir o prédio */
+      gap: clamp(0.9rem, 3.2vh, 2rem);
+      border-right: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    }
+    .trilho a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-height: 24px;
+      min-width: 24px;
+      text-decoration: none;
+    }
+    .trilho__marca {
+      width: 8px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.55;
+      transition: width var(--d-media) var(--ease-arq), opacity var(--d-media);
+    }
+    .trilho a[aria-current='location'] .trilho__marca { width: 20px; opacity: 1; background: var(--led); }
+    .trilho__rotulo {
+      position: absolute;
+      right: calc(100% + 0.75rem);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4em;
+      white-space: nowrap;
+      font-family: var(--f-mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: var(--tracking-mono);
+      text-transform: uppercase;
+      padding: 0.35em 0.55em;
+      background: rgb(244 243 240 / 0.92);
+      opacity: 0;
+      transform: translateX(4px);
+      transition: opacity var(--d-curta), transform var(--d-curta) var(--ease-arq);
+      pointer-events: none;
+    }
+    .trilho[data-tom='escuro'] .trilho__rotulo { background: rgb(3 11 39 / 0.88); }
+    .trilho__rotulo svg { color: var(--led); }
+    .trilho a[aria-current='location'] .trilho__rotulo,
+    .trilho a:hover .trilho__rotulo,
+    .trilho a:focus-visible .trilho__rotulo { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+  const trilho = document.querySelector<HTMLElement>('[data-trilho]');
+  if (trilho) {
+    const links = new Map<string, HTMLAnchorElement>();
+    trilho.querySelectorAll<HTMLAnchorElement>('[data-trilho-link]').forEach((a) => links.set(a.dataset.trilhoLink!, a));
+    const secoes = [...links.keys()].map((id) => document.getElementById(id)).filter((s): s is HTMLElement => !!s);
+    const visiveis = new Map<string, number>();
+    const marcar = () => {
+      // Seção atual = a que cruza a linha horizontal no meio da tela.
+      let atual = secoes[0]?.id;
+      for (const s of secoes) if (s.getBoundingClientRect().top <= innerHeight * 0.5) atual = s.id;
+      links.forEach((a, id) => (id === atual ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+      const sec = atual ? document.getElementById(atual) : null;
+      trilho.dataset.tom = sec?.matches('.tom-escuro, .tom-escuro *') ? 'escuro' : 'claro';
+    };
+    const io = new IntersectionObserver((es) => { es.forEach((e) => visiveis.set(e.target.id, e.intersectionRatio)); marcar(); }, {
+      rootMargin: '-50% 0px -50% 0px',
+    });
+    secoes.forEach((s) => io.observe(s));
+    marcar();
+  }
+</script>

@@ -1,0 +1,63 @@
+---
+/**
+ * 5 · OBRA — loop curto da fundação + último marco do diário.
+ * O loop da laje tem legendas queimadas (fora do build); trocar quando houver vídeo limpo da laje.
+ */
+import VideoJanela from '../VideoJanela.astro';
+import Cota from '../Cota.astro';
+import Botao from '../Botao.astro';
+import type { EmpreendimentoInput } from '../../content/schema';
+import { maisRecente, dataLonga } from '../../lib/datas';
+import { publicavel } from '../../config/tipos';
+
+interface Props { emp: EmpreendimentoInput }
+const { emp } = Astro.props;
+const ultimo = maisRecente(emp.obra);
+const status = publicavel(emp.status) ? emp.status.v : null;
+/** O vídeo é da fundação: legenda pelo marco do diário, para não parecer a laje do último registro. */
+const marcoVideo = emp.obra.find((m) => /sapata/i.test(m.marco));
+---
+<section id="obra" class="obra tom-escuro secao-adiada" aria-labelledby="obra-titulo">
+  <div class="grade obra__grade">
+    <div class="obra__video" data-revela>
+      <VideoJanela
+        video="video/obra-fundacao-loop.mp4"
+        poster="video/obra-fundacao-loop-poster.jpg"
+        largura={540}
+        altura={960}
+        rotulo="Concretagem das sapatas da fundação do Essenza Residence"
+      />
+      {marcoVideo && (
+        <p class="obra__legenda mono">{marcoVideo.marco} · <time datetime={marcoVideo.data}>{dataLonga(marcoVideo.data)}</time></p>
+      )}
+    </div>
+    <div class="obra__texto">
+      <Cota valor="Nív. 4" rotulo="Diário de obra" linha led />
+      <h2 id="obra-titulo" class="display-2" data-revela>A obra, como está.</h2>
+      {status && <p class="lead secundario" data-revela style="--i:1">Status: {status}.</p>}
+      {ultimo && (
+        <div class="marco" data-revela style="--i:2">
+          <p class="marco__rotulo mono">Último registro</p>
+          <p class="marco__data mono"><time datetime={ultimo.data}>{dataLonga(ultimo.data)}</time></p>
+          <p class="marco__texto h3">{ultimo.marco}</p>
+        </div>
+      )}
+      <Botao href="/obra" variante="secundario">Ver o diário de obra</Botao>
+    </div>
+  </div>
+</section>
+
+<style>
+  .obra { padding-block: var(--secao); }
+  .obra__grade { row-gap: var(--e-6); align-items: center; }
+  .obra__video { width: min(100%, 22rem); justify-self: center; }
+  .obra__legenda { margin: var(--e-1) 0 0; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: var(--tracking-mono); color: var(--tinta-2); }
+  .obra__texto { display: grid; gap: var(--e-4); justify-items: start; }
+  .obra__texto h2, .obra__texto p { margin: 0; }
+  .marco { display: grid; gap: var(--e-1); padding-top: var(--e-2); border-top: var(--linha-led); width: 100%; }
+  .marco__rotulo, .marco__data { font-size: var(--t-micro); text-transform: uppercase; letter-spacing: var(--tracking-mono); color: var(--tinta-2); }
+  @media (min-width: 64rem) {
+    .obra__video { grid-column: 2 / span 4; justify-self: stretch; width: auto; max-width: 26rem; }
+    .obra__texto { grid-column: 7 / span 5; }
+  }
+</style>

@@ -53,3 +53,19 @@ button { font: inherit; color: inherit; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Revelação por máscara horizontal (src/scripts/revela.ts) */
+.js-revela [data-revela] {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--d-longa) var(--ease-arq);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.js-revela hr[data-revela] { clip-path: none; transform: scaleX(0); transform-origin: left; transition: transform var(--d-longa) var(--ease-arq); }
+.js-revela [data-revela].revelado { clip-path: inset(0 0 0 0); }
+.js-revela hr[data-revela].revelado { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js-revela [data-revela] { clip-path: none !important; transform: none !important; transition: none !important; }
+}
+
+/* Seções abaixo da dobra: o navegador pula layout/pintura até chegarem perto (render do hero mais cedo). */
+.secao-adiada { content-visibility: auto; contain-intrinsic-size: auto 56rem; }

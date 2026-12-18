@@ -1,0 +1,92 @@
+---
+/**
+ * 3 · O ESSENZA EM FATOS — cada fato vem do config e some se não for exibível.
+ * O título não fixa o número de fatos.
+ */
+import Cota from '../Cota.astro';
+import type { EmpreendimentoInput } from '../../content/schema';
+import { exibivel, publicavel } from '../../config/tipos';
+import { PRODUCAO } from '../../config/site';
+import { CONFORME_MEMORIAL } from '../../lib/legal';
+
+interface Props { emp: EmpreendimentoInput }
+const { emp } = Astro.props;
+
+const POR_EXTENSO = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis'];
+const tem = (lista: readonly string[] | null | undefined, termo: RegExp) => !!lista?.some((x) => termo.test(x));
+
+type Fato = { titulo: string; texto: string; aviso: boolean };
+const fatos: Fato[] = [];
+
+const upa = emp.unidadesPorAndar;
+if (exibivel(upa, PRODUCAO) && typeof upa.v === 'number') {
+  const n = upa.v;
+  fatos.push({
+    titulo: `${n} apartamentos por andar`,
+    texto: `Pavimento-tipo com ${POR_EXTENSO[n] ?? n} unidades em torno do núcleo de escada e elevador.`,
+    aviso: !publicavel(upa),
+  });
+}
+
+const comuns = exibivel(emp.diferenciaisComuns, PRODUCAO) ? emp.diferenciaisComuns.v : null;
+if (tem(comuns, /^Elevador$/i) && tem(comuns, /^Hall de entrada/i)) {
+  fatos.push({
+    titulo: 'Elevador e hall decorado',
+    texto: 'Hall de entrada entregue mobiliado e decorado.',
+    aviso: emp.diferenciaisComuns.s !== 'confirmado',
+  });
+}
+
+const acab = exibivel(emp.acabamentos, PRODUCAO) ? emp.acabamentos.v : null;
+const itensAcab = [
+  tem(acab, /porcelanato/i) && 'porcelanato nas áreas sociais',
+  tem(acab, /gesso/i) && 'forro de gesso',
+  tem(acab, /churrasqueira/i) && 'churrasqueira a carvão',
+].filter((x): x is string => !!x);
+if (itensAcab.length) {
+  const t = itensAcab.join(', ');
+  fatos.push({
+    titulo: 'Acabamento entregue',
+    texto: `${t.charAt(0).toUpperCase()}${t.slice(1)}, ${CONFORME_MEMORIAL}.`,
+    aviso: emp.acabamentos.s !== 'confirmado',
+  });
+}
+---
+{fatos.length > 0 && (
+  <section id="fatos" class="fatos grade secao-adiada" aria-labelledby="fatos-titulo">
+    <header class="fatos__cabeca">
+      <Cota valor="Nív. 2" rotulo="Fatos" linha led />
+      <h2 id="fatos-titulo" class="h2" data-revela>O Essenza em fatos</h2>
+    </header>
+    <ol class="fatos__lista" role="list">
+      {fatos.map((f, i) => (
+        <li class:list={['fato', { 'fato--aviso': f.aviso }]} data-revela style={`--i:${i}`}>
+          <Cota valor={String(i + 1).padStart(2, "0")} linha led tamanho="p" />
+          <h3 class="fato__titulo h3">{f.titulo}</h3>
+          <p class="fato__texto secundario">{f.texto}</p>
+          {f.aviso && <p class="fato__marca mono">a confirmar</p>}
+        </li>
+      ))}
+    </ol>
+  </section>
+)}
+
+<style>
+  .fatos { padding-block: var(--secao); row-gap: var(--e-6); }
+  .fatos__cabeca h2 { margin: 0; }
+  .fatos__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--e-5);
+  }
+  .fato { display: grid; gap: var(--e-2); align-content: start; padding-top: var(--e-2); }
+  .fato__titulo { margin: 0; max-width: 16ch; }
+  .fato__texto { margin: 0; max-width: 36ch; }
+  .fato--aviso { outline: 1px dashed var(--vidro); outline-offset: var(--e-1); }
+  .fato__marca { margin: 0; font-size: var(--t-micro); text-transform: uppercase; color: var(--tinta-2); }
+  @media (min-width: 48rem) {
+    .fatos__lista { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--calha); }
+  }
+</style>

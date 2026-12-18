@@ -1,0 +1,41 @@
+---
+/** 7 · A ELEVA — "De Aurora para Ituporanga." Dados só do config da empresa (sem sócios). */
+import Logo from '../Logo.astro';
+import Cota from '../Cota.astro';
+import Botao from '../Botao.astro';
+import { empresa } from '../../config/empresa';
+import { publicavel } from '../../config/tipos';
+---
+<section id="eleva" class="eleva tom-concreto secao-adiada" aria-labelledby="eleva-titulo">
+  <div class="grade eleva__grade">
+    <div class="eleva__simbolo" data-revela>
+      <Logo variante="simbolo" altura="clamp(4rem, 9vw, 7rem)" alt="" />
+    </div>
+    <div class="eleva__texto">
+      <Cota valor="Nív. 6" rotulo="A Eleva" linha led />
+      <h2 id="eleva-titulo" class="display-2" data-revela>De Aurora para Ituporanga.</h2>
+      <dl class="eleva__dados" data-revela style="--i:1">
+        <div><dt class="mono">Incorporadora</dt><dd>{empresa.razaoSocial.v}</dd></div>
+        {publicavel(empresa.cnpj) && <div><dt class="mono">CNPJ</dt><dd class="mono">{empresa.cnpj.v}</dd></div>}
+        {publicavel(empresa.sede) && <div><dt class="mono">Sede</dt><dd>{empresa.sede.v}</dd></div>}
+      </dl>
+      <Botao href="/a-eleva" variante="secundario">Conhecer a Eleva</Botao>
+    </div>
+  </div>
+</section>
+
+<style>
+  .eleva { padding-block: var(--secao); }
+  .eleva__grade { row-gap: var(--e-5); align-items: start; }
+  .eleva__texto { display: grid; gap: var(--e-4); justify-items: start; }
+  .eleva__texto h2 { margin: 0; max-width: 14ch; }
+  .eleva__dados { margin: 0; display: grid; gap: var(--e-2); width: 100%; }
+  .eleva__dados div { display: grid; grid-template-columns: 9rem 1fr; gap: var(--e-2); padding-top: var(--e-2); border-top: var(--linha); }
+  .eleva__dados dt { font-size: var(--t-micro); text-transform: uppercase; letter-spacing: var(--tracking-mono); color: var(--tinta-2); padding-top: 0.25em; }
+  .eleva__dados dd { margin: 0; }
+  @media (max-width: 30rem) { .eleva__dados div { grid-template-columns: 1fr; gap: var(--e-1); } }
+  @media (min-width: 64rem) {
+    .eleva__simbolo { grid-column: 1 / span 3; padding-top: var(--e-6); }
+    .eleva__texto { grid-column: 5 / span 7; }
+  }
+</style>

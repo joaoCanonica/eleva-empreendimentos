@@ -582,7 +582,7 @@
     },
     {
       "arquivo": "video/drone-chegada-essenza-poster.jpg",
-      "local": "public/media",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo de drone",
       "qualidade": "B",
@@ -609,7 +609,7 @@
     },
     {
       "arquivo": "video/essenza-filme-oficial-poster.jpg",
-      "local": "public/media",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Frame do filme oficial (Instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -635,7 +635,7 @@
     },
     {
       "arquivo": "video/obra-fundacao-loop-poster.jpg",
-      "local": "public/media",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo da fundação",
       "qualidade": "B",
@@ -661,7 +661,7 @@
     },
     {
       "arquivo": "video/obra-laje-loop-poster.jpg",
-      "local": "public/media",
+      "local": "referencia/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo da concretagem de laje",
       "qualidade": "B",
@@ -669,12 +669,13 @@
       "pessoasReais": true,
       "rostoIdentificavel": false,
       "autorizacao": null,
-      "publicavel": true,
+      "publicavel": false,
+      "nota": "Legendas queimadas em todo o recorte (\"Concretagem\", \"cronograma previsto para 2026\"…). Usar video/obra-fundacao-loop.mp4.",
       "alt": "Vista aérea da laje treliçada antes da concretagem."
     },
     {
       "arquivo": "video/obra-laje-loop.mp4",
-      "local": "public/media",
+      "local": "referencia/media",
       "tipo": "video",
       "origem": "Instagram @elevaempreendimentos, vídeo da concretagem de laje (recorte de 7 s)",
       "qualidade": "B",
@@ -682,7 +683,8 @@
       "pessoasReais": true,
       "rostoIdentificavel": false,
       "autorizacao": null,
-      "publicavel": true,
+      "publicavel": false,
+      "nota": "Legendas queimadas em todo o recorte (\"Concretagem\", \"cronograma previsto para 2026\"…). Usar video/obra-fundacao-loop.mp4.",
       "alt": "Vista aérea da concretagem da laje."
     }
   ]

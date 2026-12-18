@@ -1,0 +1,110 @@
+---
+/**
+ * Vídeo curto em loop como "janela": muted, playsinline, preload=none, pôster sempre.
+ * Só toca quando visível e se não houver prefers-reduced-motion nem Save-Data.
+ * O pôster é uma <picture> lazy ATRÁS do vídeo (o atributo poster baixaria na carga e disputaria o LCP).
+ * Botão de pausa (WCAG 2.2.2). O script é compartilhado por todas as instâncias.
+ */
+import { Picture } from 'astro:assets';
+import { imagem, urlPublica } from '../lib/midia';
+
+interface Props {
+  /** Caminho em public/media (ex.: "video/obra-laje-loop.mp4") */
+  video: string;
+  /** Caminho do pôster em src/assets/media */
+  poster: string;
+  largura: number;
+  altura: number;
+  rotulo: string;
+  class?: string;
+}
+const { video, poster, largura, altura, rotulo, class: cls } = Astro.props;
+const v = urlPublica(video);
+const p = imagem(poster);
+---
+<div class:list={['janela', cls]} data-janela style={`aspect-ratio:${largura}/${altura}`}>
+  <Picture
+    src={p.src}
+    alt=""
+    formats={['avif', 'webp']}
+    widths={[360, 540].filter((w) => w <= p.src.width)}
+    sizes="(min-width: 64rem) 26rem, 22rem"
+    loading="lazy"
+    decoding="async"
+    class="janela__poster"
+  />
+  <video
+    muted
+    loop
+    playsinline
+    preload="none"
+    width={largura}
+    height={altura}
+    aria-label={rotulo}
+    data-janela-video
+  >
+    <source src={v.url} type="video/mp4" />
+  </video>
+  <button type="button" class="janela__botao" data-janela-botao hidden aria-pressed="false">
+    <span class="janela__pausar">Pausar</span><span class="janela__tocar">Tocar</span>
+    <span class="visualmente-oculto"> vídeo: {rotulo}</span>
+  </button>
+</div>
+
+<style>
+  .janela { position: relative; overflow: hidden; background: var(--navy); }
+  .janela video, .janela :global(.janela__poster) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .janela video { background: transparent; }
+  .janela__botao {
+    position: absolute;
+    right: var(--e-1);
+    bottom: var(--e-1);
+    min-height: 2.25rem;
+    padding: 0 var(--e-2);
+    border: 1px solid rgb(244 243 240 / 0.5);
+    border-radius: var(--raio-controle);
+    background: rgb(3 11 39 / 0.7);
+    color: var(--gelo);
+    font-family: var(--f-mono);
+    font-size: 0.6875rem;
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .janela__tocar { display: none; }
+  .janela__botao[aria-pressed='true'] .janela__pausar { display: none; }
+  .janela__botao[aria-pressed='true'] .janela__tocar { display: inline; }
+</style>
+
+<script>
+  type Nav = Navigator & { connection?: { saveData?: boolean } };
+  const calmo =
+    matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator as Nav).connection?.saveData === true;
+  if (!calmo) {
+    const io = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) {
+          const v = e.target.querySelector<HTMLVideoElement>('[data-janela-video]');
+          const pausadoPeloUsuario = (e.target as HTMLElement).dataset.pausado === '1';
+          if (!v) continue;
+          if (e.isIntersecting && !pausadoPeloUsuario) v.play().catch(() => {});
+          else v.pause();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    document.querySelectorAll<HTMLElement>('[data-janela]').forEach((j) => {
+      io.observe(j);
+      const b = j.querySelector<HTMLButtonElement>('[data-janela-botao]');
+      const v = j.querySelector<HTMLVideoElement>('[data-janela-video]');
+      if (!b || !v) return;
+      b.hidden = false;
+      b.addEventListener('click', () => {
+        const pausar = !v.paused;
+        j.dataset.pausado = pausar ? '1' : '0';
+        b.setAttribute('aria-pressed', String(pausar));
+        if (pausar) v.pause(); else v.play().catch(() => {});
+      });
+    });
+  }
+</script>

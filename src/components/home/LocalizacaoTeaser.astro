@@ -1,0 +1,59 @@
+---
+/**
+ * 6 · LOCALIZAÇÃO — vista aérea do bairro + endereço.
+ * Usa o pôster do vídeo de drone (o still "drone-ituporanga-ate-essenza" tem texto queimado e está fora do build).
+ */
+import { Picture } from 'astro:assets';
+import Cota from '../Cota.astro';
+import Botao from '../Botao.astro';
+import type { EmpreendimentoInput } from '../../content/schema';
+import { publicavel } from '../../config/tipos';
+import { imagem } from '../../lib/midia';
+
+interface Props { emp: EmpreendimentoInput }
+const { emp } = Astro.props;
+const end = publicavel(emp.endereco) ? emp.endereco.v : null;
+const [rua, bairro, cep] = (end ?? '').split(' — ');
+const foto = imagem('video/drone-chegada-essenza-poster.jpg');
+---
+<section id="localizacao" class="local secao-adiada" aria-labelledby="local-titulo">
+  <div class="grade local__grade">
+    <div class="local__texto">
+      <Cota valor="Nív. 5" rotulo="Localização" linha led />
+      <h2 id="local-titulo" class="h2" data-revela>Localização</h2>
+      {end && (
+        <address class="local__endereco" data-revela style="--i:1">
+          <span class="display-2 local__rua">{rua}</span>
+          <span class="lead">{bairro}</span>
+          {cep && <span class="mono secundario">{cep}</span>}
+        </address>
+      )}
+      <Botao href="/localizacao" variante="secundario">Ver a localização</Botao>
+    </div>
+    <div class="local__foto" data-revela>
+      <Picture
+        src={foto.src}
+        alt={foto.item.alt}
+        formats={['avif', 'webp']}
+        widths={[400, 540]}
+        sizes="(min-width: 64rem) 34vw, 100vw"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .local { padding-block: var(--secao); }
+  .local__grade { row-gap: var(--e-6); align-items: center; }
+  .local__texto { display: grid; gap: var(--e-4); justify-items: start; }
+  .local__texto h2 { margin: 0; }
+  .local__endereco { display: grid; gap: var(--e-1); font-style: normal; }
+  .local__rua { font-family: var(--f-display); }
+  .local__foto :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+  @media (min-width: 64rem) {
+    .local__texto { grid-column: 1 / span 6; }
+    .local__foto { grid-column: 8 / span 4; }
+  }
+</style>
