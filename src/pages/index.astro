@@ -1,26 +1,33 @@
 ---
 import Base from '../layouts/Base.astro';
-import AvisoLegal from '../components/AvisoLegal.astro';
+import HeroEntrada from '../components/HeroEntrada.astro';
 import { essenza } from '../content/empreendimentos/essenza-residence';
-import { linkWhatsApp } from '../lib/whatsapp';
 import { SITE } from '../config/site';
 ---
 <Base
   titulo={`Essenza Residence · Apartamentos em Ituporanga/SC | ${SITE.nome}`}
-  descricao={`Essenza Residence, ${essenza.endereco.v}. Em obra. ${SITE.desambiguacao}.`}
+  descricao={`Essenza Residence, Rua Canadá, 524 — Jardim América, Ituporanga/SC. Em obra. ${SITE.desambiguacao}.`}
+  nav={{ tom: 'escuro', sobreposta: true, contexto: 'home' }}
 >
-  <section class="placeholder" aria-labelledby="titulo">
-    <p class="rotulo">▽ +0,00 · Rua Canadá, 524</p>
-    <h1 id="titulo">{essenza.nome}</h1>
-    <p>Jardim América, Ituporanga/SC. {essenza.status.v === 'em obra' ? 'Em obra.' : ''}</p>
-    <p><a href={linkWhatsApp('home')} rel="noopener">Consultar disponibilidade</a></p>
-    <AvisoLegal emp={essenza} />
+  <!-- Decide a entrada ANTES da primeira pintura. Sem JS / reduced-motion / já vista na sessão = estado final. -->
+  <script is:inline slot="head">
+    (function () {
+      try {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (sessionStorage.getItem('eleva:entrada')) return;
+        document.documentElement.classList.add('entrada');
+      } catch (e) {}
+    })();
+  </script>
+
+  <HeroEntrada emp={essenza} />
+
+  <!-- Seções da home entram no Prompt 3 -->
+  <section id="plantas" class="grade proxima" aria-label="Próximas seções">
+    <p class="mono secundario">Plantas, obra, localização e a Eleva entram no Prompt 3.</p>
   </section>
 </Base>
 
 <style>
-  .placeholder { padding: 12vh 6vw; display: grid; gap: 1rem; max-width: 60rem; }
-  h1 { font-size: clamp(2.5rem, 8vw, 6rem); line-height: 1; margin: 0; font-weight: 400; letter-spacing: -0.02em; }
-  .rotulo { font-family: ui-monospace, monospace; font-size: 0.8125rem; letter-spacing: 0.08em; margin: 0; }
-  p { margin: 0; }
+  .proxima { padding-block: var(--secao); }
 </style>

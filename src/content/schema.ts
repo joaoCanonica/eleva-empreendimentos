@@ -53,6 +53,20 @@ export const empreendimentoSchema = z
     acabamentos: campo(z.array(z.string())),
     tipologias: z.array(z.union([tipologiaPropria, tipologiaEspelho])),
     precos: z.object({ mostrar: z.boolean(), tabela: tabelaPreco.nullable() }),
+    /**
+     * Calibragem visual da fachada (não é dado publicado): y em % da altura da imagem, de cima para baixo.
+     * topos[0] = topo do térreo, topos[1] = topo do 1º pavimento, ... (um por pavimento).
+     * A imagem retrato é um recorte só horizontal da master, então os mesmos y valem para as duas.
+     */
+    cotasFachada: z
+      .object({
+        imagem: z.string(),
+        imagemRetrato: z.string(),
+        platibanda: z.number().min(0).max(100),
+        topos: z.array(z.number().min(0).max(100)).min(1),
+        calcada: z.number().min(0).max(100),
+      })
+      .optional(),
     obra: z.array(
       z.object({
         /** AAAA-MM ou AAAA-MM-DD */
@@ -69,6 +83,9 @@ export const empreendimentoSchema = z
       if ('espelhoDe' in t && !ids.has(t.espelhoDe)) {
         ctx.addIssue({ code: 'custom', message: `tipologia ${t.id}: espelhoDe "${t.espelhoDe}" não existe` });
       }
+    }
+    if (e.cotasFachada && e.pavimentos.v && e.cotasFachada.topos.length !== e.pavimentos.v.tipo + 1) {
+      ctx.addIssue({ code: 'custom', message: `cotasFachada.topos precisa de ${e.pavimentos.v.tipo + 1} valores (térreo + ${e.pavimentos.v.tipo} pavimentos)` });
     }
     if (e.precos.mostrar && !e.precos.tabela) {
       ctx.addIssue({ code: 'custom', message: 'precos.mostrar=true exige tabela (valor, data, condições) — regra 4' });

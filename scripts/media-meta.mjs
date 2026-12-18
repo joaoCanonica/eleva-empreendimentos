@@ -26,6 +26,7 @@ export const meta = {
 
   // fachada (todas são renders: o prédio está em obra)
   'fachada/fachada-frontal-crepusculo-master.jpg': { origem: `${IG}, carrossel 3×2 montado pela WAXLO`, qualidade: 'A', legendaRender: true, alt: 'Render da fachada frontal do Essenza Residence ao entardecer: térreo com portaria e garagem, três pavimentos com pele de vidro e frisos de luz.' },
+  'fachada/fachada-frontal-crepusculo-retrato.jpg': { origem: 'Recorte vertical (altura total) da fachada master, gerado pela WAXLO para o hero mobile', qualidade: 'A', legendaRender: true, alt: 'Render da fachada frontal do Essenza Residence ao entardecer: térreo com portaria e garagem, três pavimentos com pele de vidro e frisos de luz.' },
   'fachada/fachada-perspectiva-crepusculo.jpg': { origem: IG, qualidade: 'A', legendaRender: true, alt: 'Render do Essenza Residence em perspectiva a partir da rua, ao entardecer, com fachada de vidro e volumes em cinza.' },
   'fachada/portaria-letreiro-alta.jpg': { origem: IG, qualidade: 'A', legendaRender: true, alt: 'Render da portaria com o letreiro Essenza Residence em parede de concreto aparente iluminada.' },
   'fachada/portaria-letreiro-essenza.jpg': { origem: FILME, qualidade: 'B', legendaRender: true, alt: 'Render da portaria com o letreiro Essenza Residence e jardim junto à calçada.' },

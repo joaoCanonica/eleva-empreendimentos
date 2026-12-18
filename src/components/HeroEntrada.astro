@@ -1,0 +1,351 @@
+---
+/**
+ * HERO + ENTRADA "A COTA".
+ * Estado final (= reduced-motion, sem JS, segunda visita na sessão): fachada inteira, nav, headline, CTAs.
+ * A entrada é uma máscara (--concreto) por cima; a imagem do hero é pintada imediatamente (LCP).
+ * A linha de nível sobe da calçada (+0,00); ao cruzar cada laje calibrada, o rótulo do pavimento acende.
+ */
+import { getImage } from 'astro:assets';
+import Botao from './Botao.astro';
+import Cota from './Cota.astro';
+import Etiqueta from './Etiqueta.astro';
+import AvisoLegal from './AvisoLegal.astro';
+import { imagem } from '../lib/midia';
+import { LEGENDA_RENDER } from '../lib/legal';
+import { linkWhatsApp } from '../lib/whatsapp';
+import { exibivel, publicavel } from '../config/tipos';
+import { PRODUCAO } from '../config/site';
+import type { EmpreendimentoInput } from '../content/schema';
+
+interface Props { emp: EmpreendimentoInput }
+const { emp } = Astro.props;
+const cotas = emp.cotasFachada;
+if (!cotas) throw new Error(`[hero] ${emp.slug} sem cotasFachada`);
+
+// Imagens: master (desktop) e recorte retrato só-horizontal (mobile) → mesmos y%.
+const master = imagem(cotas.imagem, { render: true });
+const retrato = imagem(cotas.imagemRetrato, { render: true });
+async function srcset(src: ImageMetadata, widths: number[], format: 'avif' | 'webp') {
+  const ws = widths.filter((w) => w <= src.width);
+  const imgs = await Promise.all(ws.map((width) => getImage({ src, width, format, quality: format === 'avif' ? 55 : 72 })));
+  return imgs.map((i, k) => `${i.src} ${ws[k]}w`).join(', ');
+}
+const WD = [640, 960, 1280, 1920, 2560];
+const WM = [480, 720, 960, 1280];
+const [dAvif, dWebp, mAvif, mWebp, fallback] = await Promise.all([
+  srcset(master.src, WD, 'avif'),
+  srcset(master.src, WD, 'webp'),
+  srcset(retrato.src, WM, 'avif'),
+  srcset(retrato.src, WM, 'webp'),
+  getImage({ src: master.src, width: 1280, format: 'jpg', quality: 78 }),
+]);
+const SIZES_D = 'calc((100vh - 8.5rem) * 1.2)';
+const SIZES_M = 'min(100vw, 42.3vh)';
+
+// Pavimentos: rótulos só se o dado puder aparecer neste ambiente (regra 1).
+const pav = emp.pavimentos;
+const pavimentos = exibivel(pav, PRODUCAO)
+  ? cotas.topos.map((topo, i) => {
+      const base = i === 0 ? cotas.calcada : cotas.topos[i - 1]!;
+      return { rotulo: i === 0 ? 'Térreo' : `${i}º pav.`, topo, meio: (topo + base) / 2 };
+    })
+  : [];
+
+// Headline: "três por andar" só se confirmado; senão, só a sub (nome + bairro + status).
+const EXTENSO: Record<number, string> = { 2: 'Dois', 3: 'Três', 4: 'Quatro', 5: 'Cinco', 6: 'Seis' };
+const porAndar = publicavel(emp.unidadesPorAndar) ? EXTENSO[emp.unidadesPorAndar.v] : undefined;
+const emObra = emp.status.s === 'confirmado' && emp.status.v === 'em obra';
+const bairro = 'no Jardim América, em Ituporanga';
+---
+<section class="hero tom-escuro" aria-labelledby="hero-titulo" data-hero>
+  <div class="hero__palco">
+    <figure class="hero__fachada" data-render>
+      <div class="hero__caixa" data-caixa>
+        <picture>
+          <source media="(max-width: 74.99rem)" type="image/avif" srcset={mAvif} sizes={SIZES_M} />
+          <source media="(max-width: 74.99rem)" type="image/webp" srcset={mWebp} sizes={SIZES_M} />
+          <source type="image/avif" srcset={dAvif} sizes={SIZES_D} />
+          <source type="image/webp" srcset={dWebp} sizes={SIZES_D} />
+          <img
+            src={fallback.src}
+            width={master.src.width}
+            height={master.src.height}
+            alt={master.item.alt}
+            fetchpriority="high"
+            loading="eager"
+            class="hero__img"
+          />
+        </picture>
+        {pavimentos.length > 0 && (
+          <ol class="hero__pavs" role="list" aria-label="Pavimentos">
+            {pavimentos.map((p) => (
+              <li class="pav" style={`--y:${p.topo}%;--meio:${p.meio}%`} data-y={p.topo} data-pav>
+                <span class="pav__fio" aria-hidden="true"></span>
+                <span class="pav__rotulo">{p.rotulo}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+      <figcaption class="hero__legenda" data-legenda-render>{LEGENDA_RENDER}</figcaption>
+    </figure>
+
+    <div class="hero__texto">
+      <div class="hero__bloco">
+        {emObra && <span class="hero__etiqueta" data-entra><Etiqueta tom="led">Em obra</Etiqueta></span>}
+        {porAndar ? (
+          <>
+            <h1 id="hero-titulo" class="hero__titulo" data-entra>Um prédio. {porAndar} apartamentos por andar.</h1>
+            <p class="hero__sub" data-entra>{emp.nome}, {bairro}.{emObra && ' Em obra.'}</p>
+          </>
+        ) : (
+          <>
+            <h1 id="hero-titulo" class="hero__titulo" data-entra>{emp.nome}</h1>
+            <p class="hero__sub" data-entra>{bairro.charAt(0).toUpperCase() + bairro.slice(1)}.{emObra && ' Em obra.'}</p>
+          </>
+        )}
+        <div class="hero__ctas" data-entra>
+          <Botao href={linkWhatsApp('home')}>Consultar disponibilidade</Botao>
+          <Botao href="#plantas" variante="secundario">Ver as plantas</Botao>
+        </div>
+      </div>
+      <span class="hero__cota" data-cota-final><Cota valor="+0,00" rotulo="Rua Canadá, 524" /></span>
+    </div>
+
+    <div class="hero__aviso">
+      <AvisoLegal emp={emp} />
+    </div>
+  </div>
+
+  <!-- Máscara da entrada: só existe visualmente com html.entrada (script inline no <head>). -->
+  <div class="entrada" aria-hidden="true" data-entrada>
+    <span class="entrada__cota" data-entrada-cota><Cota valor="+0,00" rotulo="Rua Canadá, 524" /></span>
+  </div>
+  <span class="entrada__linha" aria-hidden="true" data-entrada-linha></span>
+</section>
+
+<style>
+  .hero {
+    --faixa-h: 4rem;
+    --caixa-h-m: min(100vw / 0.9, 47svh);
+    position: relative; /* sem isolation/z-index: a máscara (z 30) precisa cobrir a nav (z 20) */
+    overflow: hidden;
+    padding-top: var(--nav-h);
+  }
+  .hero__palco { display: grid; }
+  .hero__fachada { margin: 0; display: grid; }
+  .hero__caixa {
+    position: relative;
+    aspect-ratio: 0.9;
+    width: min(100%, 47svh * 0.9);
+    margin-inline: auto;
+    overflow: hidden;
+    background: #24344f; /* tom médio do céu: evita flash branco antes da imagem */
+  }
+  .hero__caixa picture, .hero__img { width: 100%; height: 100%; }
+  .hero__img { object-fit: cover; object-position: 50% 0; }
+
+  /* Rótulos de pavimento: linha de laje (LED) + rótulo Plex Mono à direita */
+  .hero__pavs { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; pointer-events: none; }
+  .pav {
+    position: absolute;
+    right: 0;
+    top: var(--y);
+    display: flex;
+    align-items: center;
+    transform: translateY(-50%);
+  }
+  .pav__fio { width: clamp(1.5rem, 6vw, 4rem); height: 1px; background: var(--led); }
+  .pav__rotulo {
+    padding: 0.35rem 0.55rem 0.3rem;
+    background: rgb(3 11 39 / 0.82);
+    color: var(--gelo);
+    font-family: var(--f-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .hero__legenda {
+    padding: var(--e-1) var(--margem) 0;
+    font-size: 0.6875rem;
+    line-height: 1.45;
+    color: var(--tinta-2);
+  }
+  .hero__texto {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--e-2);
+    padding: var(--e-2) var(--margem) var(--e-4);
+  }
+  @media (max-width: 74.99rem) {
+    .hero__texto .hero__etiqueta { display: none; } /* "Em obra" já está na sub */
+    .hero__ctas { gap: var(--e-1); }
+    .hero__ctas :global(.botao) { padding-inline: var(--e-2); font-size: 0.875rem; }
+    .hero__bloco { gap: var(--e-2); }
+  }
+  .hero__cota, .hero__etiqueta { display: inline-flex; align-self: flex-start; }
+  .hero__bloco { display: grid; gap: var(--e-3); justify-items: start; }
+  .hero__titulo {
+    font-family: var(--f-display);
+    font-weight: 400;
+    font-size: clamp(2.75rem, 1.2rem + 4.2vw, 5.75rem);
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+  .hero__sub { font-size: var(--t-lead); line-height: 1.45; max-width: 32ch; }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-1); }
+  .hero__aviso { padding: 0 var(--margem) var(--e-3); color: var(--tinta-2); }
+
+  @media (min-width: 75rem) {
+    .hero { height: 100svh; min-height: 40rem; }
+    .hero__palco {
+      height: 100%;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) var(--faixa-h);
+    }
+    .hero__fachada { grid-row: 1 / -1; grid-template-rows: minmax(0, 1fr) var(--faixa-h); }
+    .hero__caixa { height: 100%; width: auto; aspect-ratio: 4050 / 3376; margin: 0; }
+    .hero__legenda { padding-left: var(--margem); align-self: center; padding-top: 0; max-width: 60ch; }
+    .hero__texto {
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(var(--e-4), 9vh, var(--e-12)) var(--margem) var(--e-2) clamp(var(--e-4), 4vw, var(--e-10));
+    }
+    .hero__aviso { align-self: center; padding: 0 var(--margem) 0 clamp(var(--e-4), 4vw, var(--e-10)); }
+  }
+
+  /* ---------- ENTRADA ---------- */
+  .entrada, .entrada__linha { display: none; }
+  :global(html.entrada) .entrada {
+    --base-y: calc(var(--nav-h) + var(--caixa-h-m));
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: var(--concreto);
+    color: var(--navy);
+    clip-path: inset(0 0 calc(100% - var(--base-y)) 0);
+    animation: entrada-seguranca 1ms linear 3.2s forwards;
+  }
+  :global(html.entrada) .entrada__linha {
+    --base-y: calc(var(--nav-h) + var(--caixa-h-m));
+    display: block;
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    z-index: 31;
+    height: 1px;
+    background: var(--navy);
+    transform: translateY(var(--base-y));
+    animation: entrada-seguranca 1ms linear 3.2s forwards;
+  }
+  @media (min-width: 75rem) {
+    :global(html.entrada) .entrada,
+    :global(html.entrada) .entrada__linha { --base-y: calc(max(100svh, 40rem) - var(--faixa-h)); }
+  }
+  .entrada__cota { position: absolute; left: var(--margem); top: 0; visibility: hidden; }
+  :global(html.entrada) [data-entra],
+  :global(html.entrada) [data-nav-logo] {
+    clip-path: inset(0 0 100% 0);
+    animation: entrada-mostra 1ms linear 3.2s forwards;
+  }
+  :global(html.entrada) .pav { opacity: 0; animation: entrada-mostra 1ms linear 3.2s forwards; }
+  :global(html.entrada) .pav__fio { transform: scaleX(0); transform-origin: right; }
+  @keyframes entrada-seguranca { to { visibility: hidden; } }
+  @keyframes entrada-mostra { to { clip-path: none; opacity: 1; } }
+</style>
+
+<script>
+  /*
+   * Entrada A Cota (Web Animations API). Só transform/clip-path/opacity.
+   * Pulável (clique, tecla, rolagem, toque). Uma vez por sessão.
+   */
+  const html = document.documentElement;
+  const CHAVE = 'eleva:entrada';
+  const EASE: [number, number, number, number] = [0.22, 0.61, 0.36, 1];
+  const easing = `cubic-bezier(${EASE.join(',')})`;
+
+  /** Inverso de cubic-bezier: dado o progresso y, devolve a fração de tempo x. */
+  function tempoPara(y: number): number {
+    const [x1, y1, x2, y2] = EASE;
+    const b = (s: number, a: number, c: number) => 3 * (1 - s) ** 2 * s * a + 3 * (1 - s) * s * s * c + s ** 3;
+    let lo = 0, hi = 1, s = y;
+    for (let i = 0; i < 24; i++) {
+      s = (lo + hi) / 2;
+      if (b(s, y1, y2) < y) lo = s; else hi = s;
+    }
+    return b(s, x1, x2);
+  }
+
+  const anims: Animation[] = [];
+  const eventos = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
+  const pular = () => fim();
+
+  function fim() {
+    eventos.forEach((e) => removeEventListener(e, pular));
+    anims.forEach((a) => a.cancel());
+    html.classList.remove('entrada');
+    try { sessionStorage.setItem(CHAVE, '1'); } catch { /* sem storage: repete na próxima visita */ }
+  }
+
+  function iniciar() {
+    const hero = document.querySelector<HTMLElement>('[data-hero]');
+    const caixa = hero?.querySelector<HTMLElement>('[data-caixa]');
+    const mascara = hero?.querySelector<HTMLElement>('[data-entrada]');
+    const linha = hero?.querySelector<HTMLElement>('[data-entrada-linha]');
+    const cotaMascara = hero?.querySelector<HTMLElement>('[data-entrada-cota]');
+    const cotaFinal = hero?.querySelector<HTMLElement>('[data-cota-final]');
+    const fio = document.querySelector<HTMLElement>('.nav__fio');
+    if (!hero || !caixa || !mascara || !linha || !cotaMascara || !cotaFinal || window.scrollY > 8) return fim();
+
+    eventos.forEach((e) => addEventListener(e, pular, { passive: true, once: true }));
+
+    const h = hero.getBoundingClientRect();
+    const c = caixa.getBoundingClientRect();
+    const H = h.height;
+    const baseY = c.bottom - h.top;
+    const topoY = (fio ? fio.getBoundingClientRect().top : c.top) - h.top;
+    const percurso = baseY - topoY;
+
+    // Cota da máscara exatamente sobre a cota final (troca de cor imperceptível na revelação).
+    const cf = cotaFinal.getBoundingClientRect();
+    cotaMascara.style.top = `${cf.top - h.top}px`;
+    cotaMascara.style.left = `${cf.left - h.left}px`;
+    cotaMascara.style.visibility = 'visible';
+
+    const D = 1400, D0 = 150, T2 = D0 + D;
+    const base = { duration: D, delay: D0, easing, fill: 'both' as const };
+    anims.push(
+      linha.animate([{ transform: `translateY(${baseY}px)` }, { transform: `translateY(${topoY}px)` }], base),
+      mascara.animate([{ clipPath: `inset(0 0 ${H - baseY}px 0)` }, { clipPath: `inset(0 0 ${H - topoY}px 0)` }], base),
+    );
+
+    // Rótulos: acendem quando a linha cruza o topo de cada pavimento.
+    hero.querySelectorAll<HTMLElement>('[data-pav]').forEach((li) => {
+      const y = c.top - h.top + (c.height * Number(li.dataset.y)) / 100;
+      const p = Math.min(1, Math.max(0, (baseY - y) / percurso));
+      const t = D0 + D * tempoPara(p);
+      anims.push(li.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: t, fill: 'both' }));
+      const fioPav = li.querySelector<HTMLElement>('.pav__fio');
+      if (fioPav) anims.push(fioPav.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 420, delay: t, easing, fill: 'both' }));
+    });
+
+    // t2: a linha vira o fio da navegação; logo e headline entram.
+    anims.push(
+      mascara.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, delay: T2, fill: 'both' }),
+      linha.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, delay: T2, fill: 'both' }),
+    );
+    const entram = [document.querySelector<HTMLElement>('[data-nav-logo]'), ...hero.querySelectorAll<HTMLElement>('[data-entra]')];
+    entram.forEach((el, i) => {
+      if (!el) return;
+      anims.push(el.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }], { duration: 560, delay: T2 + i * 50, easing, fill: 'both' }));
+    });
+
+    Promise.all(anims.map((a) => a.finished)).then(fim, () => { /* cancelada ao pular */ });
+  }
+
+  if (html.classList.contains('entrada')) iniciar();
+</script>

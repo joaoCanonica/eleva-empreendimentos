@@ -62,6 +62,9 @@ E-mail, horário, previsão de entrega, cartório: PENDENTES.
 - Fontes self-hosted em `public/fonts/` (licenças em `public/fonts/LICENSES/`). Gambetta/Switzer vêm do Fontshare via `python3 -I scripts/fontes.py` (precisa de api.fontshare.com e `pip install fonttools brotli`). A ITF FFL proíbe subset/conversão: Gambetta e Switzer são os WOFF2 oficiais, byte a byte.
 - `brand/` — masters do logo (não editar, não recolorir). `_brutos/` — brutos do Instagram, fora do build/deploy. `docs/` — investigação, mapa de mídia, pacote de prompts.
 
+- Hero/entrada: `src/components/HeroEntrada.astro` (máscara --concreto + linha de nível via WAAPI; script inline no `<head>` de `src/pages/index.astro` decide a entrada antes da 1ª pintura). Calibragem em `cotasFachada` do empreendimento; o recorte retrato é só horizontal, então os mesmos y% valem no mobile. Rótulos de pavimento só aparecem com `pavimentos` exibível (hoje `aviso` → somem em produção).
+- Navegação: `src/components/SiteNav.astro` (menu mobile com Popover API, sem JS), links em `src/config/navegacao.ts`.
+
 ## Comandos
 - `pnpm dev` — dev com faixa "PENDÊNCIAS (n)".
 - `pnpm build` — manifest check + astro check + grep WhatsApp + build (passa com pendências).

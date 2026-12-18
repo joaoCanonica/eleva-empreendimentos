@@ -81,6 +81,14 @@ export const essenza = {
   ],
   // CONFLITO de preço nas fontes (599 mil × 690–730 mil) — não publicar.
   precos: { mostrar: false, tabela: null },
+  // Calibragem medida na master (ELEVA_MAPA_MIDIA §3) e conferida na captura do hero.
+  cotasFachada: {
+    imagem: 'fachada/fachada-frontal-crepusculo-master.jpg',
+    imagemRetrato: 'fachada/fachada-frontal-crepusculo-retrato.jpg',
+    platibanda: 13.5,
+    topos: [79, 59.3, 40.3, 22], // térreo, 1º, 2º, 3º pavimento
+    calcada: 100,
+  },
   // Diário — datas confirmadas pelo Instagram. Adicionar marco = 1 objeto.
   obra: [
     { data: '2026-01', marco: 'Lançamento do Essenza Residence' },

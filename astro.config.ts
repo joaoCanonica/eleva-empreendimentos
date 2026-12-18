@@ -50,7 +50,8 @@ function guardEleva(): AstroIntegration {
 export default defineConfig({
   // Domínio PENDENTE (regra 8: não usar elevaempreendimentos.com.br). Definir `site` quando houver.
   trailingSlash: 'never',
-  build: { format: 'file' },
+  // CSS total ≈ 6–7 KB gz por página: inline elimina o round-trip bloqueante (LCP).
+  build: { format: 'file', inlineStylesheets: 'always' },
   integrations: [guardEleva()],
   devToolbar: { enabled: false },
 });
