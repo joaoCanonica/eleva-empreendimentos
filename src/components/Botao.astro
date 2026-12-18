@@ -1,0 +1,103 @@
+---
+/**
+ * Botão/link. Com href → <a>; sem href → <button>.
+ * Links de WhatsApp: passe linkWhatsApp(contexto) em href (nunca escreva a URL à mão).
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Comum = { variante?: 'primario' | 'secundario' | 'texto'; class?: string };
+type Props = Comum &
+  (
+    | ({ href: string; externo?: boolean } & Omit<HTMLAttributes<'a'>, 'href' | 'class'>)
+    | ({ href?: undefined } & Omit<HTMLAttributes<'button'>, 'class'>)
+  );
+
+const { variante = 'primario', class: cls, href, ...resto } = Astro.props as Comum & { href?: string; externo?: boolean } & Record<string, unknown>;
+const externo = (resto.externo as boolean | undefined) ?? (href ? /^https?:\/\//.test(href) : false);
+delete resto.externo;
+const classes = ['botao', `botao--${variante}`, cls];
+---
+{href ? (
+  <a href={href} class:list={classes} {...(externo ? { target: '_blank', rel: 'noopener' } : {})} {...resto}>
+    <span class="botao__texto"><slot /></span>
+    {externo && <span class="visualmente-oculto"> (abre em nova aba)</span>}
+  </a>
+) : (
+  <button type="button" class:list={classes} {...resto}>
+    <span class="botao__texto"><slot /></span>
+  </button>
+)}
+
+<style>
+  .botao {
+    --b-fundo: var(--tinta);
+    --b-tinta: var(--fundo);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--e-1);
+    min-height: var(--toque);
+    padding: 0 var(--e-3);
+    border: 1px solid var(--tinta);
+    border-radius: var(--raio-controle);
+    background: var(--b-fundo);
+    color: var(--b-tinta);
+    font-family: var(--f-texto);
+    font-size: var(--t-pequeno);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition: color var(--d-curta) var(--ease-arq);
+  }
+  /* Linha que sobe (a cota) ao passar o mouse: preenche de baixo para cima */
+  .botao::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--acento);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform var(--d-media) var(--ease-arq);
+  }
+  .botao--primario:hover::before { transform: scaleY(1); }
+  .tom-escuro .botao--primario:hover { color: var(--navy); }
+  .botao--secundario { --b-fundo: transparent; --b-tinta: var(--tinta); }
+  .botao--secundario::before { background: var(--tinta); }
+  .botao--secundario:hover { color: var(--fundo); }
+  .botao--secundario:hover::before { transform: scaleY(1); }
+  .botao--texto {
+    --b-fundo: transparent;
+    --b-tinta: var(--tinta);
+    border: 0;
+    padding: 0;
+    min-height: var(--toque);
+    border-radius: 0;
+  }
+  .botao--texto::before {
+    inset: auto 0 0.75rem 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .botao--texto::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.75rem 0;
+    height: 1px;
+    background: var(--led);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--d-media) var(--ease-arq);
+  }
+  .botao--texto:hover::after { transform: scaleX(1); }
+  @media (prefers-reduced-motion: reduce) {
+    .botao::before, .botao::after { transition: none; }
+  }
+</style>

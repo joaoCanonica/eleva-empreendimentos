@@ -4,6 +4,8 @@ import { SITE, PRODUCAO } from '../config/site';
 import { empresa } from '../config/empresa';
 import { assertSemBloqueantes } from '../lib/guard';
 import '../styles/base.css';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 // Segunda trava (cobre PUBLIC_ENV vindo de .env): nenhuma página renderiza em produção com bloqueante.
 if (PRODUCAO) assertSemBloqueantes();
@@ -14,8 +16,13 @@ interface Props {
   noindex?: boolean;
   /** Imagem OG (caminho absoluto em public/) */
   imagem?: string;
+  /** Preload da display (Gambetta) só em páginas com título display acima da dobra. */
+  preloadDisplay?: boolean;
 }
-const { titulo, descricao, noindex = false, imagem } = Astro.props;
+const { titulo, descricao, noindex = false, imagem, preloadDisplay = true } = Astro.props;
+// Só faz preload se o arquivo existir (pipeline scripts/fontes.py).
+const FONTE_DISPLAY = '/fonts/Gambetta-Variable.woff2';
+const temDisplay = preloadDisplay && existsSync(join(process.cwd(), 'public', FONTE_DISPLAY));
 const canonical = SITE.url ? new URL(Astro.url.pathname, SITE.url).href : undefined;
 ---
 <!doctype html>
@@ -29,6 +36,7 @@ const canonical = SITE.url ? new URL(Astro.url.pathname, SITE.url).href : undefi
     <meta name="robots" content={noindex || !PRODUCAO ? 'noindex, nofollow' : 'index, follow'} />
     <meta name="theme-color" content="#030B27" />
     <meta name="format-detection" content="telephone=no" />
+    {temDisplay && <link rel="preload" href={FONTE_DISPLAY} as="font" type="font/woff2" crossorigin />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />

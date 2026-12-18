@@ -1,41 +1,50 @@
-/* Base mínima. Design system completo no Prompt 1 (tokens.css). */
-:root {
-  --navy: #030b27;
-  --azul: #1e327a;
-  --concreto: #d8d5cf;
-  --gelo: #f4f3f0;
-  --vidro: #7f948d;
-  --led: #c9a46a;
-  color-scheme: light;
-}
+@import './fontes.css';
+@import './tokens.css';
+
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: light;
+  scroll-padding-top: 5rem;
+}
 body {
   margin: 0;
-  background: var(--gelo);
-  color: var(--navy);
-  font: 400 1.0625rem/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: var(--f-texto);
+  font-size: var(--t-corpo);
+  line-height: var(--lh-corpo);
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 main { flex: 1; }
 main:focus { outline: none; }
-img, video, svg { display: block; max-width: 100%; height: auto; }
-a { color: inherit; }
-:focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; }
+h1, h2, h3, h4, p, figure, dl, dd, ul, ol { margin: 0; }
+img, video, svg, picture { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+button { font: inherit; color: inherit; }
+::selection { background: var(--azul); color: var(--gelo); }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+
 .skip-link {
   position: absolute;
-  left: 1rem;
+  left: var(--margem);
   top: -100%;
   z-index: 10000;
-  padding: 0.5rem 1rem;
+  padding: var(--e-1) var(--e-2);
   background: var(--navy);
   color: var(--gelo);
+  border-radius: var(--raio-controle);
 }
-.skip-link:focus { top: 1rem; }
-.site-footer { padding: 2rem 6vw; border-top: 1px solid rgb(3 11 39 / 0.18); }
-.site-footer .assinatura { margin: 0; font-size: 0.75rem; opacity: 0.8; }
+.skip-link:focus { top: var(--e-2); }
+
+.site-footer { padding: var(--e-4) var(--margem); border-top: var(--linha); }
+.site-footer .assinatura { font-size: var(--t-micro); color: var(--tinta-2); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

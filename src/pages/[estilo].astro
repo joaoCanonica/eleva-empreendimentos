@@ -1,16 +1,307 @@
 ---
 /**
- * /_estilo (noindex). Astro ignora arquivos com "_" em src/pages, por isso a rota dinâmica.
- * Design system entra no Prompt 1.
+ * /_estilo (noindex) — design system Eleva "A Cota".
+ * Astro ignora arquivos com "_" em src/pages, por isso a rota dinâmica.
  */
 import Base from '../layouts/Base.astro';
+import Cota from '../components/Cota.astro';
+import Botao from '../components/Botao.astro';
+import Etiqueta from '../components/Etiqueta.astro';
+import Ficha from '../components/Ficha.astro';
+import ImagemRender from '../components/ImagemRender.astro';
+import Logo from '../components/Logo.astro';
+import { contraste, nivel } from '../lib/contraste';
+import { linkWhatsApp } from '../lib/whatsapp';
+import { essenza } from '../content/empreendimentos/essenza-residence';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
 export function getStaticPaths() {
   return [{ params: { estilo: '_estilo' } }];
 }
+
+const cores = [
+  { token: '--navy', hex: '#030B27', uso: 'Tinta principal, fundo escuro, nome no logo' },
+  { token: '--azul', hex: '#1E327A', uso: 'Acento, símbolo do logo, foco' },
+  { token: '--concreto', hex: '#D8D5CF', uso: 'Fundo de seção, overlay da entrada' },
+  { token: '--gelo', hex: '#F4F3F0', uso: 'Fundo principal, tinta sobre escuro' },
+  { token: '--vidro', hex: '#7F948D', uso: 'Detalhe/ilustração. Texto só ≥ 24 px sobre navy' },
+  { token: '--led', hex: '#C9A46A', uso: 'Só linhas finas e detalhes' },
+  { token: '--grafite', hex: '#4B4F68', uso: 'Texto secundário em fundo claro' },
+];
+
+// Combinações efetivamente usadas no site (texto sobre fundo).
+const pares = [
+  { fg: '#030B27', bg: '#F4F3F0', uso: 'Texto · navy sobre gelo', minimo: 4.5 },
+  { fg: '#030B27', bg: '#D8D5CF', uso: 'Texto · navy sobre concreto', minimo: 4.5 },
+  { fg: '#4B4F68', bg: '#F4F3F0', uso: 'Texto secundário · grafite sobre gelo', minimo: 4.5 },
+  { fg: '#4B4F68', bg: '#D8D5CF', uso: 'Texto secundário · grafite sobre concreto', minimo: 4.5 },
+  { fg: '#1E327A', bg: '#F4F3F0', uso: 'Link/acento · azul sobre gelo', minimo: 4.5 },
+  { fg: '#F4F3F0', bg: '#030B27', uso: 'Texto · gelo sobre navy', minimo: 4.5 },
+  { fg: '#B9BCCB', bg: '#030B27', uso: 'Texto secundário · sobre navy', minimo: 4.5 },
+  { fg: '#F4F3F0', bg: '#1E327A', uso: 'Botão primário (hover) · gelo sobre azul', minimo: 4.5 },
+  { fg: '#030B27', bg: '#C9A46A', uso: 'Botão primário escuro (hover) · navy sobre led', minimo: 4.5 },
+  { fg: '#C9A46A', bg: '#030B27', uso: 'Detalhe/cota LED sobre navy', minimo: 3 },
+  { fg: '#1E327A', bg: '#F4F3F0', uso: 'Anel de foco · azul sobre gelo (não-texto)', minimo: 3 },
+  { fg: '#C9A46A', bg: '#030B27', uso: 'Anel de foco · led sobre navy (não-texto)', minimo: 3 },
+].map((p) => {
+  const r = contraste(p.fg, p.bg);
+  return { ...p, r, nivel: nivel(r), ok: r >= p.minimo };
+});
+
+const proibidos = [
+  { fg: '#C9A46A', bg: '#F4F3F0', uso: 'led sobre gelo' },
+  { fg: '#7F948D', bg: '#F4F3F0', uso: 'vidro sobre gelo' },
+  { fg: '#7F948D', bg: '#D8D5CF', uso: 'vidro sobre concreto' },
+].map((p) => ({ ...p, r: contraste(p.fg, p.bg) }));
+
+const fmt = (n: number) => n.toFixed(2).replace('.', ',');
+
+const tipos = [
+  { classe: 'display-1', token: '--t-display-1', nome: 'Display 1 · Gambetta', texto: 'Um prédio que sobe' },
+  { classe: 'display-2', token: '--t-display-2', nome: 'Display 2 · Gambetta', texto: 'Jardim América, Ituporanga' },
+  { classe: 'h2', token: '--t-h2', nome: 'Título 2 · Gambetta', texto: 'Plantas do pavimento-tipo' },
+  { classe: 'h3', token: '--t-h3', nome: 'Título 3 · Gambetta', texto: 'Áreas comuns' },
+  { classe: 'lead', token: '--t-lead', nome: 'Lead · Switzer', texto: 'Essenza Residence, na Rua Canadá. Em obra.' },
+];
+const fontesOk = {
+  Gambetta: existsSync(join(process.cwd(), 'public/fonts/Gambetta-Variable.woff2')),
+  Switzer: existsSync(join(process.cwd(), 'public/fonts/Switzer-Variable.woff2')),
+  'IBM Plex Mono': existsSync(join(process.cwd(), 'public/fonts/plex-mono-latin-400.woff2')),
+};
 ---
-<Base titulo="Estilo · Eleva Empreendimentos" descricao="Design system interno." noindex>
-  <section style="padding: 12vh 6vw">
-    <h1>/_estilo</h1>
-    <p>Em construção.</p>
-  </section>
+<Base titulo="Estilo · Eleva Empreendimentos" descricao="Design system interno da Eleva Empreendimentos." noindex>
+  <div class="estilo">
+    <header class="grade cab">
+      <Cota valor="+0,00" rotulo="Design system" linha />
+      <h1 class="display-2">A Cota</h1>
+      <p class="lead secundario">Sistema visual do site da Eleva Empreendimentos. Página interna, fora do índice.</p>
+      <p class="mono fontes">
+        {Object.entries(fontesOk).map(([f, ok]) => (
+          <span class:list={{ falta: !ok }}>{f}: {ok ? 'self-hosted' : 'PENDENTE (rodar scripts/fontes.py)'}</span>
+        ))}
+      </p>
+    </header>
+
+    <section class="grade bloco" aria-labelledby="s-cores">
+      <Cota valor="+1" rotulo="Cores" />
+      <h2 id="s-cores" class="h2">Cores</h2>
+      <ul class="cores" role="list">
+        {cores.map((c) => (
+          <li class="cor">
+            <span class="amostra" style={`background:${c.hex}`}></span>
+            <span class="mono">{c.token}</span>
+            <span class="mono secundario">{c.hex}</span>
+            <span class="uso">{c.uso}</span>
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="h3 sub">Contraste das combinações usadas</h3>
+      <div class="tabela-rolagem">
+        <table class="contraste">
+          <caption class="visualmente-oculto">Razão de contraste WCAG 2.1 calculada no build</caption>
+          <thead>
+            <tr><th scope="col">Amostra</th><th scope="col">Uso</th><th scope="col">Razão</th><th scope="col">Nível</th><th scope="col">Mínimo</th></tr>
+          </thead>
+          <tbody>
+            {pares.map((p) => (
+              <tr class:list={{ falha: !p.ok }}>
+                <td><span class="par" style={`color:${p.fg};background:${p.bg}`}>Aa 524</span></td>
+                <td>{p.uso}</td>
+                <td class="mono">{fmt(p.r)}:1</td>
+                <td class="mono">{p.nivel}</td>
+                <td class="mono">{fmt(p.minimo)}:1 {p.ok ? '✓' : '✖'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="nota">
+        Não usar como texto:
+        {proibidos.map((p, i) => <>{i > 0 && ' · '}{p.uso} ({fmt(p.r)}:1)</>)}.
+        --led e --vidro existem para linhas, detalhes e ilustração.
+      </p>
+    </section>
+
+    <section class="grade bloco" aria-labelledby="s-tipos">
+      <Cota valor="+2" rotulo="Tipografia" />
+      <h2 id="s-tipos" class="h2">Tipografia</h2>
+      <ul class="tipos" role="list">
+        {tipos.map((t) => (
+          <li>
+            <span class="mono secundario">{t.nome} · var({t.token})</span>
+            <p class={t.classe}>{t.texto}</p>
+          </li>
+        ))}
+        <li>
+          <span class="mono secundario">Corpo · Switzer · 1,0625 rem / 1,6</span>
+          <p class="corpo">
+            O Essenza Residence fica na Rua Canadá, 524, no Jardim América, em Ituporanga. As sapatas foram
+            concretadas em maio de 2026, e cada etapa entra no diário de obra. Especificações conforme memorial descritivo.
+          </p>
+        </li>
+        <li>
+          <span class="mono secundario">Cotas, áreas e datas · IBM Plex Mono 500</span>
+          <p class="mono">≈ 33,21 m² · 15/12/2026 · R-12-33.449 · 3º PAV.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="grade bloco" aria-labelledby="s-grade">
+      <Cota valor="+3" rotulo="Grade e linhas" />
+      <h2 id="s-grade" class="h2">Grade de 12 colunas</h2>
+      <p class="secundario">Margem lateral max(1,25 rem, 6vw). Calha fluida 1–2 rem. Espaço em múltiplos de 8.</p>
+    </section>
+    <div class="grade colunas" aria-hidden="true">
+      {Array.from({ length: 12 }, (_, i) => <span class="col mono">{i + 1}</span>)}
+    </div>
+    <section class="grade bloco linhas">
+      <div><span class="mono secundario">Linha padrão · 1px navy 18%</span><hr class="linha" /></div>
+      <div><span class="mono secundario">Linha LED · 1px --led</span><hr class="linha-led" /></div>
+      <div class="tom-escuro amostra-escura"><span class="mono secundario">Linha em fundo escuro · 1px gelo 22%</span><hr class="linha" /></div>
+      <div><span class="mono secundario">Espaços</span>
+        <div class="espacos">
+          {[1, 2, 3, 4, 6, 8, 12, 16].map((n) => <span style={`width:var(--e-${n})`} title={`--e-${n}`}><i class="mono">{n * 8}</i></span>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="grade bloco" aria-labelledby="s-cota">
+      <Cota valor="+4" rotulo="Cota" />
+      <h2 id="s-cota" class="h2">A Cota</h2>
+      <div class="pares-tom">
+        <div class="painel">
+          <Cota valor="+0,00" rotulo="Rua Canadá, 524" />
+          <Cota valor="+0,00" rotulo="Térreo" tamanho="g" />
+          <Cota valor="2º PAV." rotulo="Plantas" tamanho="p" />
+          <Cota valor="+0,00" rotulo="Nível da rua" linha />
+        </div>
+        <div class="painel tom-escuro">
+          <Cota valor="+0,00" rotulo="Rua Canadá, 524" led />
+          <Cota valor="+0,00" rotulo="Térreo" tamanho="g" />
+          <Cota valor="3º PAV." rotulo="Obra" tamanho="p" led />
+          <Cota valor="+0,00" rotulo="Nível da rua" linha led />
+        </div>
+      </div>
+    </section>
+
+    <section class="grade bloco" aria-labelledby="s-botoes">
+      <Cota valor="+5" rotulo="Controles" />
+      <h2 id="s-botoes" class="h2">Botões e etiquetas</h2>
+      <div class="pares-tom">
+        <div class="painel">
+          <div class="linha-botoes">
+            <Botao href={linkWhatsApp('home')}>Consultar disponibilidade</Botao>
+            <Botao href="#s-botoes" variante="secundario">Ver as plantas</Botao>
+            <Botao href="#s-botoes" variante="texto">Diário de obra</Botao>
+          </div>
+          <div class="linha-botoes">
+            <Etiqueta>Em obra</Etiqueta><Etiqueta tom="cheio">Final 01</Etiqueta><Etiqueta tom="led">Frente</Etiqueta>
+          </div>
+        </div>
+        <div class="painel tom-escuro">
+          <div class="linha-botoes">
+            <Botao href={linkWhatsApp('home')}>Consultar disponibilidade</Botao>
+            <Botao href="#s-botoes" variante="secundario">Ver as plantas</Botao>
+            <Botao href="#s-botoes" variante="texto">Diário de obra</Botao>
+          </div>
+          <div class="linha-botoes">
+            <Etiqueta>Em obra</Etiqueta><Etiqueta tom="cheio">Final 01</Etiqueta><Etiqueta tom="led">Frente</Etiqueta>
+          </div>
+        </div>
+      </div>
+      <p class="nota">Altura mínima de toque 48 px. Raio 2 px. Hover: preenchimento sobe de baixo para cima (a cota). Foco: anel 2 px no acento.</p>
+    </section>
+
+    <section class="grade bloco" aria-labelledby="s-ficha">
+      <Cota valor="+6" rotulo="Ficha" />
+      <h2 id="s-ficha" class="h2">Ficha</h2>
+      <dl class="fichas">
+        <Ficha chave="Endereço" valor={essenza.endereco.v} status={essenza.endereco.s} />
+        <Ficha chave="Status" valor="Em obra" status={essenza.status.s} />
+        <Ficha chave="Unidades por andar" valor={essenza.unidadesPorAndar.v} status={essenza.unidadesPorAndar.s} />
+        <Ficha chave="Previsão de entrega" valor={essenza.previsaoEntrega.v} status={essenza.previsaoEntrega.s} />
+        <Ficha chave="Cartório" valor={essenza.cartorio.v} status={essenza.cartorio.s} />
+      </dl>
+      <p class="nota">Confirmado: publica. Aviso: "a confirmar" só fora de produção. Sem valor ou bloqueante: não renderiza (previsão de entrega e cartório acima).</p>
+    </section>
+
+    <section class="grade bloco" aria-labelledby="s-render">
+      <Cota valor="+7" rotulo="Imagem" />
+      <h2 id="s-render" class="h2">ImagemRender</h2>
+      <div class="render-demo">
+        <ImagemRender arquivo="fachada/fachada-perspectiva-crepusculo.jpg" legenda="Fachada · perspectiva da rua" sizes="(min-width: 64rem) 40vw, 100vw" />
+        <p class="nota">AVIF/WebP com srcset pelo astro:assets. Legenda legal sempre presente, sem opção para desligar. Alt vem do media.manifest.json. Mídia não publicável ou render fora deste componente quebra o build.</p>
+      </div>
+    </section>
+
+    <section class="grade bloco" aria-labelledby="s-logo">
+      <Cota valor="+8" rotulo="Marca" />
+      <h2 id="s-logo" class="h2">Logo</h2>
+      <div class="logos">
+        <div class="painel-logo"><Logo variante="cor" altura="7rem" /><span class="mono secundario">cor</span></div>
+        <div class="painel-logo"><Logo variante="horizontal" altura="3.5rem" /><span class="mono secundario">horizontal</span></div>
+        <div class="painel-logo"><Logo variante="simbolo" altura="4rem" /><span class="mono secundario">símbolo</span></div>
+        <div class="painel-logo tom-escuro"><Logo variante="negativo" altura="7rem" /><span class="mono secundario">negativo</span></div>
+        <div class="painel-logo tom-escuro"><Logo variante="horizontal-negativo" altura="3.5rem" /><span class="mono secundario">horizontal negativo</span></div>
+        <div class="painel-logo tom-escuro"><Logo variante="simbolo-negativo" altura="4rem" /><span class="mono secundario">símbolo negativo</span></div>
+        <div class="painel-logo tom-concreto"><Logo variante="essenza" altura="4rem" /><span class="mono secundario">assinatura Essenza</span></div>
+        <div class="painel-logo tom-escuro"><Logo variante="essenza-negativo" altura="4rem" /><span class="mono secundario">assinatura negativo</span></div>
+      </div>
+      <p class="nota">Arquivos de brand/ servidos como estão: sem recolorir, sem esticar (width/height travam a proporção).</p>
+    </section>
+  </div>
 </Base>
+
+<style>
+  .estilo { padding-bottom: var(--secao); }
+  .cab { padding-block: var(--e-12) var(--e-8); row-gap: var(--e-3); }
+  .cab .lead { max-width: 40ch; }
+  .fontes { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-3); font-size: 0.6875rem; }
+  .fontes .falta { color: #8a1c1c; }
+  .bloco { padding-block: var(--e-8); row-gap: var(--e-3); border-top: var(--linha); }
+  .sub { margin-top: var(--e-4); }
+  .nota { font-size: var(--t-pequeno); color: var(--tinta-2); max-width: 70ch; }
+
+  .cores { list-style: none; padding: 0; display: grid; gap: var(--calha); grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+  .cor { display: grid; gap: var(--e-1); }
+  .cor .amostra { aspect-ratio: 4 / 3; border: var(--linha); }
+  .cor .mono { font-size: 0.6875rem; }
+  .uso { font-size: var(--t-micro); color: var(--tinta-2); line-height: 1.4; }
+
+  .tabela-rolagem { overflow-x: auto; }
+  .contraste { width: 100%; border-collapse: collapse; font-size: var(--t-pequeno); }
+  .contraste th { text-align: left; font-family: var(--f-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: var(--tracking-mono); text-transform: uppercase; color: var(--tinta-2); padding: var(--e-1) var(--e-2) var(--e-1) 0; border-bottom: var(--linha); }
+  .contraste td { padding: var(--e-1) var(--e-2) var(--e-1) 0; border-bottom: var(--linha); white-space: nowrap; }
+  .contraste td .mono, .contraste td.mono { text-transform: none; }
+  .contraste .falha td { color: #8a1c1c; }
+  .par { display: inline-block; padding: 0.3em 0.6em; font-weight: 500; border: var(--linha); }
+
+  .tipos { list-style: none; padding: 0; display: grid; gap: var(--e-5); }
+  .tipos li { display: grid; gap: var(--e-1); }
+  .corpo { max-width: 62ch; }
+
+  .colunas { height: 6rem; }
+  .colunas .col { grid-column: auto; background: rgb(30 50 122 / 0.07); border-inline: 1px solid rgb(30 50 122 / 0.18); display: grid; place-items: end center; padding-bottom: var(--e-1); font-size: 0.625rem; color: var(--tinta-2); }
+  @media (max-width: 40rem) { .colunas .col:nth-child(n + 7) { display: none; } .colunas { grid-template-columns: repeat(6, 1fr); } }
+  .linhas { grid-template-columns: 1fr; row-gap: var(--e-4); }
+  .linhas > div { display: grid; gap: var(--e-1); }
+  .amostra-escura { padding: var(--e-3); }
+  .espacos { display: flex; align-items: flex-end; gap: var(--e-2); flex-wrap: wrap; }
+  .espacos span { height: var(--e-4); background: var(--azul); position: relative; }
+  .espacos i { position: absolute; top: calc(100% + 4px); left: 0; font-style: normal; font-size: 0.625rem; color: var(--tinta-2); }
+
+  .pares-tom { display: grid; gap: var(--calha); grid-template-columns: 1fr; }
+  @media (min-width: 64rem) { .pares-tom { grid-template-columns: 1fr 1fr; } }
+  .painel { display: grid; gap: var(--e-3); padding: var(--e-4); border: var(--linha); align-content: start; }
+  .linha-botoes { display: flex; flex-wrap: wrap; gap: var(--e-2); align-items: center; }
+
+  .fichas { max-width: 48rem; border-bottom: var(--linha); }
+
+  .render-demo { display: grid; gap: var(--e-4); align-items: end; }
+  @media (min-width: 64rem) { .render-demo { grid-template-columns: 5fr 7fr; } }
+
+  .logos { display: grid; gap: var(--calha); grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+  .painel-logo { display: grid; gap: var(--e-3); justify-items: start; align-content: space-between; padding: var(--e-4); min-height: 14rem; border: var(--linha); }
+</style>

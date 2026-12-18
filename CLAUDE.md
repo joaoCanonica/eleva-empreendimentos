@@ -56,7 +56,10 @@ E-mail, horário, previsão de entrega, cartório: PENDENTES.
 - `src/lib/guard.ts` — coleta pendências; `assertSemBloqueantes()` roda no `astro.config.ts` (build com `PUBLIC_ENV=production`) e no layout base.
 - `src/lib/whatsapp.ts` — `linkWhatsApp(contexto)`: única origem de `wa.me` (checado por `scripts/check-whatsapp.mjs`).
 - `src/lib/legal.ts` + `src/components/AvisoLegal.astro` — texto de incorporação, legenda de render, memorial, áreas.
-- `public/media/` — mídia do site. Metadados editoriais em `scripts/media-meta.mjs` → `pnpm manifest` gera `public/media/media.manifest.json`. Mídia com `publicavel: false` é removida do `dist` no build.
+- Mídia: raster publicável em `src/assets/media/` (astro:assets → AVIF/WebP); vídeo, pôster e vetor em `public/media/`; **não publicável** (rosto sem autorização, texto queimado, conflito) em `referencia/media/`, fora do build. Metadados em `scripts/media-meta.mjs` → `pnpm manifest` gera `public/media/media.manifest.json` (o manifest valida a pasta certa). O build falha se qualquer mídia não publicável aparecer no `dist`.
+- `src/lib/midia.ts` — `imagem(arquivo)` / `urlPublica(arquivo)`: única porta de entrada para mídia; recusa não publicável e render fora de `<ImagemRender>`.
+- Design system: `src/styles/tokens.css` (cores, escala fluida, grade 12 col, linhas, movimento), `src/styles/fontes.css` (GERADO por `scripts/fontes.py`), componentes `Cota`, `Botao`, `Etiqueta`, `Ficha`, `ImagemRender`, `Logo`. Vitrine em `/_estilo`.
+- Fontes self-hosted em `public/fonts/` (licenças em `public/fonts/LICENSES/`). Gambetta/Switzer vêm do Fontshare via `python3 -I scripts/fontes.py` (precisa de api.fontshare.com e `pip install fonttools brotli`). A ITF FFL proíbe subset/conversão: Gambetta e Switzer são os WOFF2 oficiais, byte a byte.
 - `brand/` — masters do logo (não editar, não recolorir). `_brutos/` — brutos do Instagram, fora do build/deploy. `docs/` — investigação, mapa de mídia, pacote de prompts.
 
 ## Comandos

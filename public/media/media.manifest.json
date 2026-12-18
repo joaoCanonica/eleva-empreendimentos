@@ -3,6 +3,7 @@
   "itens": [
     {
       "arquivo": "brand/eleva-horizontal-negativo.svg",
+      "local": "public/media",
       "tipo": "vetor",
       "origem": "Vetorização WAXLO do logo da Eleva",
       "qualidade": "A",
@@ -15,6 +16,7 @@
     },
     {
       "arquivo": "brand/eleva-horizontal.svg",
+      "local": "public/media",
       "tipo": "vetor",
       "origem": "Vetorização WAXLO do logo da Eleva",
       "qualidade": "A",
@@ -27,6 +29,7 @@
     },
     {
       "arquivo": "brand/eleva-logo-negativo.svg",
+      "local": "public/media",
       "tipo": "vetor",
       "origem": "Vetorização WAXLO do logo da Eleva",
       "qualidade": "A",
@@ -39,6 +42,7 @@
     },
     {
       "arquivo": "brand/eleva-logo.svg",
+      "local": "public/media",
       "tipo": "vetor",
       "origem": "Vetorização WAXLO do logo da Eleva",
       "qualidade": "A",
@@ -51,6 +55,7 @@
     },
     {
       "arquivo": "brand/eleva-simbolo-negativo.svg",
+      "local": "public/media",
       "tipo": "vetor",
       "origem": "Vetorização WAXLO do logo da Eleva",
       "qualidade": "A",
@@ -63,6 +68,7 @@
     },
     {
       "arquivo": "brand/eleva-simbolo.svg",
+      "local": "public/media",
       "tipo": "vetor",
       "origem": "Vetorização WAXLO do logo da Eleva",
       "qualidade": "A",
@@ -75,6 +81,7 @@
     },
     {
       "arquivo": "brand/essenza-assinatura-dourado.svg",
+      "local": "public/media",
       "tipo": "vetor",
       "origem": "Vetorização WAXLO (potrace) a partir do frame do filme oficial (instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -87,6 +94,7 @@
     },
     {
       "arquivo": "brand/essenza-assinatura-negativo.svg",
+      "local": "public/media",
       "tipo": "vetor",
       "origem": "Vetorização WAXLO (potrace) a partir do frame do filme oficial (instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -99,6 +107,7 @@
     },
     {
       "arquivo": "brand/essenza-assinatura.svg",
+      "local": "public/media",
       "tipo": "vetor",
       "origem": "Vetorização WAXLO (potrace) a partir do frame do filme oficial (instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -111,6 +120,7 @@
     },
     {
       "arquivo": "cidade/drone-avenida-ituporanga.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo de drone. Autoria PENDENTE",
       "qualidade": "B",
@@ -124,6 +134,7 @@
     },
     {
       "arquivo": "cidade/drone-ituporanga-ate-essenza.jpg",
+      "local": "referencia/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo de drone com render composto",
       "qualidade": "B",
@@ -137,6 +148,7 @@
     },
     {
       "arquivo": "cidade/ituporanga-monumento-cruz.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Frame do filme oficial (Instagram @elevaempreendimentos, vídeo fixado). Autoria das imagens da cidade PENDENTE",
       "qualidade": "B",
@@ -150,6 +162,7 @@
     },
     {
       "arquivo": "cidade/ituporanga-por-do-sol.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Frame do filme oficial (Instagram @elevaempreendimentos, vídeo fixado). Autoria das imagens da cidade PENDENTE",
       "qualidade": "B",
@@ -163,6 +176,7 @@
     },
     {
       "arquivo": "cidade/mapa-localizacao-pontos.jpg",
+      "local": "referencia/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo de lançamento",
       "qualidade": "C",
@@ -176,6 +190,7 @@
     },
     {
       "arquivo": "fachada/aerea-render-lateral.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Frame do filme oficial (Instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -188,6 +203,7 @@
     },
     {
       "arquivo": "fachada/detalhe-pele-de-vidro.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Frame do filme oficial (Instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -200,6 +216,7 @@
     },
     {
       "arquivo": "fachada/fachada-frontal-crepusculo-master.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, carrossel 3×2 montado pela WAXLO",
       "qualidade": "A",
@@ -212,6 +229,7 @@
     },
     {
       "arquivo": "fachada/fachada-perspectiva-crepusculo.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos",
       "qualidade": "A",
@@ -224,6 +242,7 @@
     },
     {
       "arquivo": "fachada/fachada-rua-panoramica.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos",
       "qualidade": "B",
@@ -236,6 +255,7 @@
     },
     {
       "arquivo": "fachada/perspectiva-rua.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Frame do filme oficial (Instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -248,6 +268,7 @@
     },
     {
       "arquivo": "fachada/portaria-letreiro-alta.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos",
       "qualidade": "A",
@@ -260,6 +281,7 @@
     },
     {
       "arquivo": "fachada/portaria-letreiro-essenza.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Frame do filme oficial (Instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -272,6 +294,7 @@
     },
     {
       "arquivo": "obra/concreto-caminhao-detalhe.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo da primeira laje",
       "qualidade": "B",
@@ -284,6 +307,7 @@
     },
     {
       "arquivo": "obra/fundacao-concretagem-sapata-2.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo da fundação",
       "qualidade": "B",
@@ -296,6 +320,7 @@
     },
     {
       "arquivo": "obra/fundacao-concretagem-sapata.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo da fundação",
       "qualidade": "B",
@@ -308,6 +333,7 @@
     },
     {
       "arquivo": "obra/fundacao-escavacao.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo da fundação",
       "qualidade": "B",
@@ -320,6 +346,7 @@
     },
     {
       "arquivo": "obra/fundacao-formas-sapata.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo da fundação",
       "qualidade": "B",
@@ -332,6 +359,7 @@
     },
     {
       "arquivo": "obra/laje-concretagem-equipe.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo da concretagem de laje",
       "qualidade": "B",
@@ -344,6 +372,7 @@
     },
     {
       "arquivo": "obra/laje-drone-bomba.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo da concretagem de laje",
       "qualidade": "B",
@@ -356,6 +385,7 @@
     },
     {
       "arquivo": "obra/obra-leitura-projeto-2.jpg",
+      "local": "referencia/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo das vigotas",
       "qualidade": "B",
@@ -368,6 +398,7 @@
     },
     {
       "arquivo": "obra/obra-leitura-projeto.jpg",
+      "local": "referencia/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo das vigotas",
       "qualidade": "B",
@@ -380,6 +411,7 @@
     },
     {
       "arquivo": "obra/vigotas-formas-pavimento.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo das vigotas",
       "qualidade": "B",
@@ -392,6 +424,7 @@
     },
     {
       "arquivo": "plantas/pavimento-tipo-v1-lancamento.jpg",
+      "local": "referencia/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo de lançamento",
       "qualidade": "B",
@@ -405,6 +438,7 @@
     },
     {
       "arquivo": "plantas/pavimento-tipo-v2-principal.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Frame do filme oficial (Instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -417,6 +451,7 @@
     },
     {
       "arquivo": "renders/circulacao-interna.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Frame do filme oficial (Instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -429,6 +464,7 @@
     },
     {
       "arquivo": "renders/detalhe-decoracao.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Frame do filme oficial (Instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -441,6 +477,7 @@
     },
     {
       "arquivo": "renders/espaco-kids.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Frame do filme oficial (Instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -453,6 +490,7 @@
     },
     {
       "arquivo": "renders/hall-elevador-post-com-texto.jpg",
+      "local": "referencia/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos (post com texto aplicado)",
       "qualidade": "C",
@@ -466,6 +504,7 @@
     },
     {
       "arquivo": "renders/hall-elevador.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Frame do filme oficial (Instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -478,6 +517,7 @@
     },
     {
       "arquivo": "renders/hall-entrada.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Frame do filme oficial (Instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -490,6 +530,7 @@
     },
     {
       "arquivo": "renders/living-integrado.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Frame do filme oficial (Instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -502,6 +543,7 @@
     },
     {
       "arquivo": "renders/salao-de-festas-gourmet.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Frame do filme oficial (Instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -514,6 +556,7 @@
     },
     {
       "arquivo": "renders/suite.jpg",
+      "local": "src/assets/media",
       "tipo": "imagem",
       "origem": "Frame do filme oficial (Instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -526,6 +569,7 @@
     },
     {
       "arquivo": "video/drone-chegada-essenza-poster.jpg",
+      "local": "public/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo de drone",
       "qualidade": "B",
@@ -538,6 +582,7 @@
     },
     {
       "arquivo": "video/drone-chegada-essenza.mp4",
+      "local": "public/media",
       "tipo": "video",
       "origem": "Instagram @elevaempreendimentos, vídeo de drone (recorte de 9 s)",
       "qualidade": "B",
@@ -551,6 +596,7 @@
     },
     {
       "arquivo": "video/essenza-filme-oficial-poster.jpg",
+      "local": "public/media",
       "tipo": "imagem",
       "origem": "Frame do filme oficial (Instagram @elevaempreendimentos, vídeo fixado)",
       "qualidade": "B",
@@ -563,6 +609,7 @@
     },
     {
       "arquivo": "video/essenza-filme-oficial.mp4",
+      "local": "public/media",
       "tipo": "video",
       "origem": "Instagram @elevaempreendimentos, filme oficial (94 s)",
       "qualidade": "B",
@@ -575,6 +622,7 @@
     },
     {
       "arquivo": "video/obra-fundacao-loop-poster.jpg",
+      "local": "public/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo da fundação",
       "qualidade": "B",
@@ -587,6 +635,7 @@
     },
     {
       "arquivo": "video/obra-fundacao-loop.mp4",
+      "local": "public/media",
       "tipo": "video",
       "origem": "Instagram @elevaempreendimentos, vídeo da fundação (recorte de 8 s)",
       "qualidade": "B",
@@ -599,6 +648,7 @@
     },
     {
       "arquivo": "video/obra-laje-loop-poster.jpg",
+      "local": "public/media",
       "tipo": "imagem",
       "origem": "Instagram @elevaempreendimentos, vídeo da concretagem de laje",
       "qualidade": "B",
@@ -611,6 +661,7 @@
     },
     {
       "arquivo": "video/obra-laje-loop.mp4",
+      "local": "public/media",
       "tipo": "video",
       "origem": "Instagram @elevaempreendimentos, vídeo da concretagem de laje (recorte de 7 s)",
       "qualidade": "B",

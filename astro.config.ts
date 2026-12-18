@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import type { AstroIntegration } from 'astro';
-import { readFile, rm } from 'node:fs/promises';
+import { readFile, readdir, rm } from 'node:fs/promises';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertSemBloqueantes } from './src/lib/guard';
 
@@ -19,18 +20,28 @@ function guardEleva(): AstroIntegration {
           throw e;
         }
       },
-      // Regras 3/7: mídia marcada como não publicável no manifest (texto queimado, conflito,
-      // rosto sem autorização) é removida do dist, mesmo que esteja em public/.
+      // Regras 3/7: mídia não publicável (texto queimado, conflito, rosto sem autorização) não vai ao ar.
+      // Remove o que estiver em public/ e falha se alguma cópia (inclusive hash do astro:assets) vazou.
       'astro:build:done': async ({ dir, logger }) => {
         const raiz = fileURLToPath(dir);
         const manifest = JSON.parse(
           await readFile(new URL('./public/media/media.manifest.json', import.meta.url), 'utf8'),
         ) as { itens: { arquivo: string; publicavel: boolean }[] };
         const fora = manifest.itens.filter((i) => !i.publicavel);
-        await Promise.all(fora.map((i) => rm(`${raiz}media/${i.arquivo}`, { force: true })));
+        await Promise.all(fora.map((i) => rm(join(raiz, 'media', i.arquivo), { force: true })));
         // O manifest tem notas internas (pendências, autoria): não vai para o ar.
-        await rm(`${raiz}media/media.manifest.json`, { force: true });
-        logger.info(`${fora.length} mídia(s) não publicável(is) removida(s) do dist.`);
+        await rm(join(raiz, 'media', 'media.manifest.json'), { force: true });
+
+        const radicais = fora.map((i) => basename(i.arquivo).replace(/\.[^.]+$/, ''));
+        const vazados: string[] = [];
+        for (const f of await readdir(raiz, { recursive: true })) {
+          const nome = basename(f);
+          if (radicais.some((r) => nome === r || nome.startsWith(`${r}.`) || nome.startsWith(`${r}_`))) vazados.push(f);
+        }
+        if (vazados.length) {
+          throw new Error(`Mídia não publicável no dist (regras 3/7):\n  ${vazados.join('\n  ')}`);
+        }
+        logger.info(`dist limpo: nenhuma das ${fora.length} mídia(s) não publicável(is) foi emitida.`);
       },
     },
   };
