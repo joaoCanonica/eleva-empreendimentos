@@ -1,0 +1,5 @@
+# Brutos fora do pacote de exportação/deploy
+_brutos/ export-ignore
+*.mp4 binary
+*.jpg binary
+*.png binary

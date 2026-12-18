@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import AvisoLegal from '../components/AvisoLegal.astro';
+import { essenza } from '../content/empreendimentos/essenza-residence';
+import { linkWhatsApp } from '../lib/whatsapp';
+import { SITE } from '../config/site';
+---
+<Base
+  titulo={`Essenza Residence · Apartamentos em Ituporanga/SC | ${SITE.nome}`}
+  descricao={`Essenza Residence, ${essenza.endereco.v}. Em obra. ${SITE.desambiguacao}.`}
+>
+  <section class="placeholder" aria-labelledby="titulo">
+    <p class="rotulo">▽ +0,00 · Rua Canadá, 524</p>
+    <h1 id="titulo">{essenza.nome}</h1>
+    <p>Jardim América, Ituporanga/SC. {essenza.status.v === 'em obra' ? 'Em obra.' : ''}</p>
+    <p><a href={linkWhatsApp('home')} rel="noopener">Consultar disponibilidade</a></p>
+    <AvisoLegal emp={essenza} />
+  </section>
+</Base>
+
+<style>
+  .placeholder { padding: 12vh 6vw; display: grid; gap: 1rem; max-width: 60rem; }
+  h1 { font-size: clamp(2.5rem, 8vw, 6rem); line-height: 1; margin: 0; font-weight: 400; letter-spacing: -0.02em; }
+  .rotulo { font-family: ui-monospace, monospace; font-size: 0.8125rem; letter-spacing: 0.08em; margin: 0; }
+  p { margin: 0; }
+</style>

@@ -1,0 +1,80 @@
+import { z } from 'astro/zod';
+import { STATUS } from '../config/tipos';
+
+const status = z.enum(STATUS);
+export const campo = <T extends z.ZodType>(t: T) => z.object({ v: t.nullable(), s: status });
+
+const ambiente = z.tuple([z.string(), z.string().nullable()]);
+
+const tipologiaPropria = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  nome: z.string(),
+  posicao: z.enum(['frente', 'fundos']),
+  programa: campo(z.string()),
+  /** Regra 5: sempre "área privativa aproximada" até o quadro NBR 12.721. Em m². */
+  areaPrivativaAprox: campo(z.number().positive()),
+  vagas: campo(z.number().int().nonnegative()),
+  ambientes: campo(z.array(ambiente)),
+});
+
+const tipologiaEspelho = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  nome: z.string(),
+  posicao: z.enum(['frente', 'fundos']),
+  /** Planta espelhada de outra tipologia: herda programa, áreas e ambientes. */
+  espelhoDe: z.string(),
+});
+
+const tabelaPreco = z.object({
+  valor: z.number().positive(),
+  /** Data da tabela (ISO). */
+  data: z.string(),
+  condicoes: z.string().min(1),
+});
+
+export const empreendimentoSchema = z
+  .object({
+    slug: z.string().regex(/^[a-z0-9-]+$/),
+    nome: z.string(),
+    endereco: campo(z.string()),
+    geo: campo(z.object({ lat: z.number(), lng: z.number() })),
+    cno: campo(z.string()),
+    /** m², conforme CNO. */
+    areaConstruidaCNO: campo(z.number().positive()),
+    incorporacao: campo(z.object({ registro: z.string(), matricula: z.string() })),
+    cartorio: campo(z.string()),
+    pavimentos: campo(z.object({ terreo: z.string(), tipo: z.number().int().positive() })),
+    unidadesPorAndar: campo(z.number().int().positive()),
+    totalUnidades: campo(z.number().int().positive()),
+    previsaoEntrega: campo(z.string()),
+    status: campo(z.enum(['lançamento', 'em obra', 'pronto'])),
+    arquitetura: campo(z.string()),
+    diferenciaisComuns: campo(z.array(z.string())),
+    acabamentos: campo(z.array(z.string())),
+    tipologias: z.array(z.union([tipologiaPropria, tipologiaEspelho])),
+    precos: z.object({ mostrar: z.boolean(), tabela: tabelaPreco.nullable() }),
+    obra: z.array(
+      z.object({
+        /** AAAA-MM ou AAAA-MM-DD */
+        data: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/),
+        marco: z.string(),
+        /** Caminho relativo a public/media/ */
+        midia: z.string().optional(),
+      }),
+    ),
+  })
+  .superRefine((e, ctx) => {
+    const ids = new Set(e.tipologias.map((t) => t.id));
+    for (const t of e.tipologias) {
+      if ('espelhoDe' in t && !ids.has(t.espelhoDe)) {
+        ctx.addIssue({ code: 'custom', message: `tipologia ${t.id}: espelhoDe "${t.espelhoDe}" não existe` });
+      }
+    }
+    if (e.precos.mostrar && !e.precos.tabela) {
+      ctx.addIssue({ code: 'custom', message: 'precos.mostrar=true exige tabela (valor, data, condições) — regra 4' });
+    }
+  });
+
+export type EmpreendimentoInput = z.input<typeof empreendimentoSchema>;
+export type Empreendimento = z.output<typeof empreendimentoSchema>;
+export type Tipologia = Empreendimento['tipologias'][number];

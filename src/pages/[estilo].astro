@@ -1,0 +1,16 @@
+---
+/**
+ * /_estilo (noindex). Astro ignora arquivos com "_" em src/pages, por isso a rota dinâmica.
+ * Design system entra no Prompt 1.
+ */
+import Base from '../layouts/Base.astro';
+export function getStaticPaths() {
+  return [{ params: { estilo: '_estilo' } }];
+}
+---
+<Base titulo="Estilo · Eleva Empreendimentos" descricao="Design system interno." noindex>
+  <section style="padding: 12vh 6vw">
+    <h1>/_estilo</h1>
+    <p>Em construção.</p>
+  </section>
+</Base>

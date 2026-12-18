@@ -1,0 +1,46 @@
+/* Base mínima. Design system completo no Prompt 1 (tokens.css). */
+:root {
+  --navy: #030b27;
+  --azul: #1e327a;
+  --concreto: #d8d5cf;
+  --gelo: #f4f3f0;
+  --vidro: #7f948d;
+  --led: #c9a46a;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--gelo);
+  color: var(--navy);
+  font: 400 1.0625rem/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+main { flex: 1; }
+main:focus { outline: none; }
+img, video, svg { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; }
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100%;
+  z-index: 10000;
+  padding: 0.5rem 1rem;
+  background: var(--navy);
+  color: var(--gelo);
+}
+.skip-link:focus { top: 1rem; }
+.site-footer { padding: 2rem 6vw; border-top: 1px solid rgb(3 11 39 / 0.18); }
+.site-footer .assinatura { margin: 0; font-size: 0.75rem; opacity: 0.8; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

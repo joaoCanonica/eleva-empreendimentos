@@ -1,0 +1,95 @@
+import type { EmpreendimentoInput } from '../schema';
+
+/**
+ * ESSENZA RESIDENCE — fonte da verdade do empreendimento.
+ * Status: ver src/config/tipos.ts. Nunca preencher com dado inventado.
+ */
+export const essenza = {
+  slug: 'essenza-residence',
+  nome: 'Essenza Residence',
+  endereco: { v: 'Rua Canadá, 524 — Jardim América, Ituporanga/SC — CEP 88400-000', s: 'confirmado' },
+  geo: { v: null, s: 'aviso' }, // pegar lat/lng exata com a Eleva
+  cno: { v: '900269481673', s: 'confirmado' },
+  areaConstruidaCNO: { v: 1192, s: 'confirmado' }, // m²
+  incorporacao: { v: { registro: 'R-12-33.449', matricula: '33.449' }, s: 'confirmado' },
+  // PENDENTE — provável "Ofício de Registro de Imóveis de Ituporanga/SC". NÃO preencher sem confirmação documental.
+  // Lei 4.591/64 art. 32 §3º: sem cartório, o build de produção falha.
+  cartorio: { v: null, s: 'bloqueante' },
+  pavimentos: { v: { terreo: 'garagem em pilotis + portaria', tipo: 3 }, s: 'aviso' }, // pelos renders; confirmar
+  unidadesPorAndar: { v: 3, s: 'aviso' },
+  totalUnidades: { v: 9, s: 'aviso' }, // inferido 3×3; confirmar
+  previsaoEntrega: { v: null, s: 'aviso' }, // PENDENTE
+  status: { v: 'em obra', s: 'confirmado' },
+  arquitetura: { v: null, s: 'opcional' }, // PENDENTE autorização
+  diferenciaisComuns: {
+    v: [
+      'Fachada contemporânea com pele de vidro',
+      'Elevador',
+      'Hall de entrada mobiliado e decorado',
+      'Salão de festas mobiliado',
+      'Espaço kids / playground',
+      'Lavabo nas áreas comuns',
+    ],
+    s: 'confirmado',
+  },
+  acabamentos: {
+    v: ['Living integrado', 'Churrasqueira a carvão', 'Porcelanato nas áreas sociais', 'Piso laminado nas áreas íntimas', 'Forro de gesso'],
+    s: 'confirmado',
+  },
+  tipologias: [
+    {
+      id: 'final-01',
+      nome: 'Final 01',
+      posicao: 'frente',
+      programa: { v: '2 suítes + 1 dormitório', s: 'confirmado' },
+      areaPrivativaAprox: { v: 110, s: 'aviso' },
+      vagas: { v: 2, s: 'aviso' },
+      ambientes: {
+        v: [
+          ['Sala TV/jantar', '≈16,16 m²'],
+          ['Cozinha', '≈10,00 m²'],
+          ['Suíte', '≈16 m²'],
+          ['Suíte', '≈15,56 m²'],
+          ['Dormitório', null],
+          ['BWC', '≈6,00 m²'],
+          ['BWC', '≈5,88 m²'],
+          ['Lavação', '≈4,64 m²'],
+        ],
+        s: 'aviso',
+      },
+    },
+    {
+      id: 'final-02',
+      nome: 'Final 02',
+      posicao: 'fundos',
+      programa: { v: '1 suíte + 1 dormitório', s: 'confirmado' },
+      areaPrivativaAprox: { v: 82, s: 'aviso' },
+      vagas: { v: 1, s: 'aviso' },
+      ambientes: {
+        v: [
+          ['Living + jantar + cozinha', '≈33,21 m²'],
+          ['Suíte', '≈14,20 m²'],
+          ['Dormitório', '≈11,40 m²'],
+          ['BWC', '≈4,05 m²'],
+          ['BWC', '≈3,42 m²'],
+          ['Lavação', '≈3,06 m²'],
+        ],
+        s: 'aviso',
+      },
+    },
+    { id: 'final-03', nome: 'Final 03', posicao: 'fundos', espelhoDe: 'final-02' },
+  ],
+  // CONFLITO de preço nas fontes (599 mil × 690–730 mil) — não publicar.
+  precos: { mostrar: false, tabela: null },
+  // Diário — datas confirmadas pelo Instagram. Adicionar marco = 1 objeto.
+  obra: [
+    { data: '2026-01', marco: 'Lançamento do Essenza Residence' },
+    { data: '2026-05-06', marco: 'Sapatas concretadas', midia: 'obra/fundacao-concretagem-sapata.jpg' },
+    { data: '2026-06-09', marco: 'Concretagem do 1º pavimento' },
+    { data: '2026-08-18', marco: 'Visita de alunos do Colégio Galileu à obra' },
+    { data: '2026-09-16', marco: 'Chegada das vigotas', midia: 'obra/vigotas-formas-pavimento.jpg' },
+    { data: '2026-09-24', marco: 'Primeira laje concretada', midia: 'obra/laje-drone-bomba.jpg' },
+    { data: '2026-11-11', marco: 'Pilares do 2º pavimento' },
+    { data: '2026-12-15', marco: 'Concretagem da segunda laje', midia: 'obra/laje-concretagem-equipe.jpg' },
+  ],
+} as const satisfies EmpreendimentoInput;

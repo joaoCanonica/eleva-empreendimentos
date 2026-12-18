@@ -1,0 +1,71 @@
+# CLAUDE.md — Eleva Empreendimentos (WAXLO)
+
+## Contexto (fonte: docs/ELEVA_PACOTE_PROMPTS_CODE.md)
+
+```
+PROJETO: site ultra premium da Eleva Empreendimentos LTDA (CNPJ 61.764.942/0001-30), incorporadora com
+sede em Aurora/SC (Comunidade Nova Itália, 4405, CEP 89186-000). Primeiro empreendimento: ESSENZA RESIDENCE,
+Rua Canadá, 524 — Jardim América, Ituporanga/SC, CEP 88400-000. O site nasce preparado para N empreendimentos.
+
+AGÊNCIA: WAXLO. Idioma pt-BR. Tom: sóbrio, arquitetônico, frases curtas, nada de superlativo
+("o melhor", "único", "garantido"), nada de "sonho da casa própria", nada de emoji.
+
+REGRAS INEGOCIÁVEIS
+1. Nunca inventar dado. O que não está em src/config/*.ts como "confirmado" não aparece no site.
+   Status possíveis: confirmado | opcional | aviso | bloqueante. O build FALHA com bloqueante em produção.
+2. Lei 4.591/64 art. 32 §3º: toda página que anuncia o Essenza mostra o registro da incorporação + o cartório:
+   "Incorporação registrada sob R-12-33.449, matrícula 33.449, no {cartorio}." O cartório é PENDENTE
+   (provável: Ofício de Registro de Imóveis de Ituporanga/SC). Sem cartório confirmado → build de produção falha.
+3. Renders: legenda "Imagens meramente ilustrativas. Mobiliário, decoração e paisagismo não fazem parte do
+   contrato." em toda imagem de render/decorado. Especificações: "conforme memorial descritivo".
+4. Preço: desligado por padrão (MOSTRAR_PRECOS=false). Se ligado: valor + data da tabela + condições +
+   "sujeito a disponibilidade e alteração".
+5. Áreas: sempre "área privativa aproximada" até o quadro NBR 12.721 chegar.
+6. Sem AggregateRating, sem depoimento inventado, sem contador falso ("restam 2 unidades").
+7. Rosto de pessoa real só com autorização registrada em media.manifest.json (campo autorizacao: true).
+8. Domínio elevaempreendimentos.com.br e o DDD (16) são de OUTRA empresa (Jaboticabal/SP). Não usar.
+
+STACK: Astro (estático) + TypeScript strict + pnpm. Ilhas mínimas em TS puro (sem React se não precisar).
+Sem GSAP, sem Lenis, sem jQuery. Animação = CSS + Web Animations API + IntersectionObserver.
+Imagens via astro:assets (AVIF/WebP, srcset). Fontes self-hosted. Sem dependência de CDN em runtime.
+
+ORÇAMENTO: LCP < 2,0 s (4G simulado), CLS < 0,05, INP < 200 ms, Lighthouse ≥ 95 em todas as categorias
+(mobile e desktop), JS inicial < 35 KB gz, contraste AA. prefers-reduced-motion respeitado em TUDO.
+
+IDENTIDADE
+- Logo: brand/*.svg (vetor oficial WAXLO). Símbolo = dois "pentes" encaixados. Cores do logo:
+  azul #1E327A (símbolo), navy #030B27 (nome). Não redesenhar, não esticar, não trocar cor do logo.
+- Paleta do site: --navy #030B27 · --azul #1E327A · --concreto #D8D5CF · --gelo #F4F3F0 ·
+  --vidro #7F948D · --led #C9A46A (só em linhas finas/detalhes, como as fitas de LED da fachada).
+  NÃO usar preto+dourado como estética geral nem navy+areia (já usados pela WAXLO).
+- Tipografia: Gambetta (display, Fontshare/ITF FFL) · Switzer (texto/UI, Fontshare/ITF FFL) ·
+  IBM Plex Mono (cotas, áreas, datas). Archivo só existe dentro do logo (já em curvas).
+- ASSINATURA VISUAL "A COTA": símbolo de cota de nível de desenho arquitetônico (▽ +0,00).
+  Aparece na entrada (linha de nível sobe e revela a fachada por pavimento), no trilho de cota lateral
+  (scroll = altura), no diário de obra (corte em elevação) e no explorador de plantas (andares da fachada).
+  Assinaturas PROIBIDAS (já usadas): A Contraforma, A Fresta, O Degradê, O Florescer, Linha da Vida,
+  A Curva, A Coluna, Luz de Treino, Verbete, O Fiel, Edição Todalinda.
+
+CONTATO: WhatsApp (47) 98823-3229 → link único via linkWhatsApp(contexto). Instagram @elevaempreendimentos.
+E-mail, horário, previsão de entrega, cartório: PENDENTES.
+```
+
+## Mapa do repositório
+- `src/config/` — `tipos.ts` (Campo<T>, Status), `empresa.ts`, `site.ts` (PRODUCAO, MOSTRAR_PRECOS).
+- `src/content/empreendimentos/` — um arquivo por empreendimento + registro em `index.ts`. Schema Zod em `src/content/schema.ts`; collection `empreendimentos` em `src/content.config.ts`.
+- `src/lib/guard.ts` — coleta pendências; `assertSemBloqueantes()` roda no `astro.config.ts` (build com `PUBLIC_ENV=production`) e no layout base.
+- `src/lib/whatsapp.ts` — `linkWhatsApp(contexto)`: única origem de `wa.me` (checado por `scripts/check-whatsapp.mjs`).
+- `src/lib/legal.ts` + `src/components/AvisoLegal.astro` — texto de incorporação, legenda de render, memorial, áreas.
+- `public/media/` — mídia do site. Metadados editoriais em `scripts/media-meta.mjs` → `pnpm manifest` gera `public/media/media.manifest.json`. Mídia com `publicavel: false` é removida do `dist` no build.
+- `brand/` — masters do logo (não editar, não recolorir). `_brutos/` — brutos do Instagram, fora do build/deploy. `docs/` — investigação, mapa de mídia, pacote de prompts.
+
+## Comandos
+- `pnpm dev` — dev com faixa "PENDÊNCIAS (n)".
+- `pnpm build` — manifest check + astro check + grep WhatsApp + build (passa com pendências).
+- `pnpm build:prod` — `PUBLIC_ENV=production`: FALHA enquanto houver campo `bloqueante` (hoje: `essenza-residence.cartorio`). Comportamento esperado.
+- `pnpm manifest` — regenera o manifest após adicionar mídia (e a entrada em `scripts/media-meta.mjs`).
+
+## Convenções
+- Uma sessão = um prompt do pacote = um commit. Capturas 390 px e 1440 px a cada prompt.
+- Dado novo entra primeiro no config com status; componente decide exibir via `publicavel()` / `exibivel()`.
+- Rotas que começam com `_` (ex.: `/_estilo`) usam rota dinâmica, porque o Astro ignora `src/pages/_*`.

@@ -1,0 +1,59 @@
+---
+import FaixaPendencias from '../components/FaixaPendencias.astro';
+import { SITE, PRODUCAO } from '../config/site';
+import { empresa } from '../config/empresa';
+import { assertSemBloqueantes } from '../lib/guard';
+import '../styles/base.css';
+
+// Segunda trava (cobre PUBLIC_ENV vindo de .env): nenhuma página renderiza em produção com bloqueante.
+if (PRODUCAO) assertSemBloqueantes();
+
+interface Props {
+  titulo: string;
+  descricao: string;
+  noindex?: boolean;
+  /** Imagem OG (caminho absoluto em public/) */
+  imagem?: string;
+}
+const { titulo, descricao, noindex = false, imagem } = Astro.props;
+const canonical = SITE.url ? new URL(Astro.url.pathname, SITE.url).href : undefined;
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="robots" content={noindex || !PRODUCAO ? 'noindex, nofollow' : 'index, follow'} />
+    <meta name="theme-color" content="#030B27" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={SITE.desambiguacao} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    {imagem && canonical && <meta property="og:image" content={new URL(imagem, canonical).href} />}
+    <meta name="generator" content={Astro.generator} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <header class="site-header" role="banner">
+      <slot name="header" />
+    </header>
+    <main id="conteudo" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer" role="contentinfo">
+      <slot name="footer" />
+      <p class="assinatura">
+        {empresa.razaoSocial.v} · CNPJ {empresa.cnpj.v} · {empresa.sede.v}
+      </p>
+    </footer>
+    <FaixaPendencias />
+  </body>
+</html>
