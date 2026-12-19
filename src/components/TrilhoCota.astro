@@ -39,7 +39,7 @@ const { secoes } = Astro.props;
   }
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
-      .trilho-topo { animation: trilho-progresso linear both; animation-timeline: scroll(root block); }
+      .trilho-topo { animation-name: trilho-progresso; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root block); } /* longhands: ver BotaoFlutuante */
     }
   }
   @supports not (animation-timeline: scroll()) { .trilho-topo { display: none; } }

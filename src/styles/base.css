@@ -71,3 +71,4 @@ button { font: inherit; color: inherit; }
 
 /* Seções abaixo da dobra: o navegador pula layout/pintura até chegarem perto (render do hero mais cedo). */
 .secao-adiada { content-visibility: auto; contain-intrinsic-size: auto 56rem; }
+.site-footer .rodape-aviso { margin-block: var(--e-2); color: var(--tinta-2); }

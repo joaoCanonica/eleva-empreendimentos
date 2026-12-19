@@ -25,6 +25,7 @@ const tipos = tipologiasResolvidas(emp);
 const comExplorador = !!emp.cotasFachada && exibivel(emp.pavimentos, PRODUCAO);
 ---
 <Base
+  avisoRodape={false}
   titulo={`Plantas · ${emp.nome}`}
   migalhas={[{ nome: emp.nome, caminho: `/${emp.slug}` }, { nome: 'Plantas', caminho: `/${emp.slug}/plantas` }]}
   descricao={`Plantas do ${emp.nome}: ${tipos.map((t) => t.nome).join(', ')}. Áreas informadas como ${ROTULO_AREA}. ${SITE.desambiguacao}.`}
@@ -60,7 +61,7 @@ const comExplorador = !!emp.cotasFachada && exibivel(emp.pavimentos, PRODUCAO);
           <Botao href={linkWhatsApp('plantas')} externo>Falar sobre as plantas</Botao>
         </div>
         <div class="pavimento__planta">
-          <PlantaPavimento emp={emp} />
+          <PlantaPavimento emp={emp} prioridade />
         </div>
       </div>
     </section>

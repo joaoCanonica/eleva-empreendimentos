@@ -19,8 +19,10 @@ interface Props {
   altura: number;
   rotulo: string;
   class?: string;
+  /** Pôster é o LCP da página (ex.: /localizacao no mobile) → eager + fetchpriority high. */
+  prioridade?: boolean;
 }
-const { video, poster, largura, altura, rotulo, class: cls } = Astro.props;
+const { video, poster, largura, altura, rotulo, class: cls, prioridade = false } = Astro.props;
 const v = urlPublica(video);
 const p = imagem(poster);
 const render = v.item.legendaRender;
@@ -36,8 +38,9 @@ const propsEnvoltorio = render ? { class: ['janela-fig', cls].filter(Boolean).jo
     formats={['avif', 'webp']}
     widths={[360, 540].filter((w) => w <= p.src.width)}
     sizes="(min-width: 64rem) 26rem, 22rem"
-    loading="lazy"
+    loading={prioridade ? 'eager' : 'lazy'}
     decoding="async"
+    fetchpriority={prioridade ? 'high' : undefined}
     class="janela__poster"
   />
   <video
@@ -91,7 +94,8 @@ const propsEnvoltorio = render ? { class: ['janela-fig', cls].filter(Boolean).jo
   type Nav = Navigator & { connection?: { saveData?: boolean } };
   const calmo =
     matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator as Nav).connection?.saveData === true;
-  if (!calmo) {
+  // Só depois do load: o vídeo (centenas de KB) nunca disputa banda com o LCP.
+  const iniciar = () => {
     const io = new IntersectionObserver(
       (entradas) => {
         for (const e of entradas) {
@@ -117,5 +121,9 @@ const propsEnvoltorio = render ? { class: ['janela-fig', cls].filter(Boolean).jo
         if (pausar) v.pause(); else v.play().catch(() => {});
       });
     });
+  };
+  if (!calmo) {
+    if (document.readyState === 'complete') iniciar();
+    else addEventListener('load', iniciar, { once: true });
   }
 </script>

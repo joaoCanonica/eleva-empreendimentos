@@ -18,7 +18,7 @@ interface Props {
 const { emp, variante = 'curto', render = false, class: cls } = Astro.props;
 const inc = textoIncorporacao(emp);
 ---
-<aside class:list={['aviso-legal', cls]} aria-label="Informações legais" data-aviso-legal>
+<div class:list={["aviso-legal", cls]} data-aviso-legal>
   <p class:list={['inc', { pendente: inc.pendente }]} data-incorporacao>{inc.texto}</p>
   {variante === 'completo' && (
     <>
@@ -28,7 +28,7 @@ const inc = textoIncorporacao(emp);
     </>
   )}
   {variante === 'curto' && render && <p>{LEGENDA_RENDER}</p>}
-</aside>
+</div>
 
 <style>
   .aviso-legal {

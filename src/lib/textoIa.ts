@@ -78,7 +78,7 @@ export function llmsTxt(): string {
     '',
     '## Empreendimentos',
     '',
-    ...empreendimentos.map((e) => `- [${e.nome}](${url(`/${e.slug}.md`)}): ${[publicavel(e.status) ? e.status.v : null, publicavel(e.endereco) ? e.endereco.v : null].filter(Boolean).join(', ')}`),
+    ...empreendimentos.map((e) => `- [${e.nome}](${url(`/${e.slug}.md`)}): ${[publicavel(e.status) ? e.status.v : null, publicavel(e.endereco) ? e.endereco.v : null].filter(Boolean).join(', ')}. ${textoIncorporacao(e).texto}`),
     '',
     '## Páginas',
     '',

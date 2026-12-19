@@ -15,6 +15,7 @@ const comObra = empreendimentos.filter((e) => e.obra.length > 0);
 const nomes = comObra.map((e) => e.nome).join(', ');
 ---
 <Base
+  avisoRodape={false}
   titulo={`Diário de obra · ${nomes}`}
   migalhas={[{ nome: 'Diário de obra', caminho: '/obra' }]}
   descricao={`Diário de obra do ${nomes}: cada etapa registrada com data. ${SITE.desambiguacao}.`}

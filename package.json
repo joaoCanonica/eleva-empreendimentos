@@ -11,10 +11,11 @@
     "dev": "astro dev",
     "manifest": "node scripts/manifest.mjs",
     "check": "astro check && node scripts/check-whatsapp.mjs",
-    "build": "node scripts/manifest.mjs --check && astro check && node scripts/check-whatsapp.mjs && astro build",
+    "build": "node scripts/manifest.mjs --check && astro check && node scripts/check-whatsapp.mjs && astro build && node scripts/compliance.mjs",
     "build:prod": "PUBLIC_ENV=production pnpm build",
     "preview": "astro preview",
-    "seo:check": "node scripts/valida-ld.mjs"
+    "seo:check": "node scripts/valida-ld.mjs",
+    "compliance": "node scripts/compliance.mjs"
   },
   "dependencies": {
     "astro": "^7.5.2",

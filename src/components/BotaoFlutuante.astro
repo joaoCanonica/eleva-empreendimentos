@@ -38,14 +38,17 @@ const { contexto } = Astro.props;
     letter-spacing: var(--tracking-mono);
     text-transform: uppercase;
     text-decoration: none;
-    box-shadow: 0 6px 20px rgb(3 11 39 / 0.18);
   }
   .flutuante:hover { border-color: var(--led); }
   .flutuante:focus-visible { outline: 2px solid var(--led); outline-offset: 3px; }
   :global(html.entrada) .flutuante { display: none; }
   @supports (animation-timeline: scroll()) {
     .flutuante {
-      animation: flutuante-entra linear both;
+      /* Longhands de propósito: o minificador juntaria tudo no atalho `animation`, e o Chrome
+         descarta o atalho com timeline dentro (animation-timeline é reset-only). */
+      animation-name: flutuante-entra;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(root);
       animation-range: 0 60vh;
     }

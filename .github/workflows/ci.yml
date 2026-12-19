@@ -21,7 +21,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: wa.me só em src/lib/whatsapp.ts
         run: node scripts/check-whatsapp.mjs
-      - name: Build (dev)
+      - name: Build (dev) + compliance do dist
         run: pnpm build
       - name: JSON-LD (schema.org + rich results, sem AggregateRating/Review)
         run: pnpm seo:check

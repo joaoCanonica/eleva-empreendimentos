@@ -38,6 +38,7 @@ const ld = empreendimentoLd(emp, urlAbsoluta(og));
 const ogAlt = emp.midia?.abertura ? `${itemMidia(emp.midia.abertura).alt} ${LEGENDA_RENDER}` : emp.nome;
 ---
 <Base
+  avisoRodape={false}
   titulo={`${emp.nome} · ${rua}, ${cidade}/${uf}`}
   descricao={`${emp.nome}: ficha técnica, áreas comuns, acabamentos e perguntas frequentes. ${end ?? ''}. ${SITE.desambiguacao}.`}
   nav={{ contexto: 'empreendimento' }}

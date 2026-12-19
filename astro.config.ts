@@ -82,6 +82,21 @@ function guardEleva(): AstroIntegration {
         if (vazados.length) {
           throw new Error(`Mídia não publicável no dist (regras 3/7):\n  ${vazados.join('\n  ')}`);
         }
+        // Foto de obra com pessoas reais e sem autorização: o glob de mídia faz o Astro emitir o original
+        // em _astro mesmo sem uso. Se nenhuma página/CSS/JS a referencia, sai do dist (regra 7 + decisão do cliente).
+        const comPessoas = (manifest.itens as { arquivo: string; pessoasReais?: boolean; autorizacao?: boolean | null }[])
+          .filter((i) => i.pessoasReais && i.autorizacao !== true)
+          .map((i) => basename(i.arquivo).replace(/\.[^.]+$/, ''));
+        const todos = (await readdir(raiz, { recursive: true })).map(String);
+        const referencias = (
+          await Promise.all(todos.filter((f) => /\.(html|css|js|md|txt|xml)$/.test(f)).map((f) => readFile(join(raiz, f), 'utf8')))
+        ).join('\n');
+        const orfaos = todos.filter((f) => {
+          const nome = basename(f);
+          return f.startsWith('_astro') && comPessoas.some((r) => nome.startsWith(`${r}.`) || nome.startsWith(`${r}_`)) && !referencias.includes(nome);
+        });
+        await Promise.all(orfaos.map((f) => rm(join(raiz, f), { force: true })));
+        if (orfaos.length) logger.info(`${orfaos.length} original(is) com pessoas reais sem uso removido(s) do dist.`);
         logger.info(`dist limpo: nenhuma das ${fora.length} mídia(s) não publicável(is) foi emitida.`);
       },
     },

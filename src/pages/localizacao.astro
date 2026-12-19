@@ -34,6 +34,7 @@ const itens = empreendimentos
 const nomes = itens.map((i) => i.emp.nome).join(', ');
 ---
 <Base
+  avisoRodape={false}
   titulo={`Localização · ${nomes}`}
   migalhas={[{ nome: 'Localização', caminho: '/localizacao' }]}
   descricao={`Onde fica o ${nomes}: ${itens.map((i) => i.endereco).join('; ')}. ${SITE.desambiguacao}.`}
@@ -66,6 +67,7 @@ const nomes = itens.map((i) => i.emp.nome).join(', ');
             altura={loc.video.altura}
             rotulo={`Voo de drone sobre o ${bairro} até a ${rua}`}
             class="local__video"
+            prioridade
           />
         )}
         {foto && (

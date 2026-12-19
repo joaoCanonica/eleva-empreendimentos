@@ -14,7 +14,7 @@ const assinatura = urlPublica('brand/essenza-assinatura.svg');
   <div class="manifesto__imagem" data-revela>
     <ImagemRender
       arquivo="fachada/portaria-letreiro-alta.jpg"
-      widths={[480, 720, 960, 1280]}
+      widths={[480, 640, 800, 1280]}
       sizes="(min-width: 64rem) 50vw, 100vw"
       legendaCompacta
     />
@@ -57,11 +57,19 @@ const assinatura = urlPublica('brand/essenza-assinatura.svg');
   }
   .manifesto__marca { margin: 0; font-size: var(--t-micro); color: var(--tinta-2); text-transform: uppercase; }
   .manifesto__assinatura { width: 9rem; height: auto; }
+  /*
+   * Durante a entrada (html.entrada, só com JS) as imagens desta seção ficam display:none:
+   * imagem lazy com display:none não baixa, então nada disputa banda com a fachada (LCP).
+   * As caixas mantêm o tamanho (aspect-ratio), e a seção está abaixo da dobra → CLS 0.
+   */
+  .manifesto__imagem :global(.render picture) { display: block; aspect-ratio: 4 / 5; }
+  :global(html.entrada) .manifesto__imagem :global(.render__img) { display: none; }
+  :global(html.entrada) .manifesto__assinatura { display: none; }
   .manifesto__imagem :global(.render__legenda) { padding-inline: var(--margem); padding-bottom: var(--e-1); }
   @media (min-width: 64rem) {
     .manifesto { grid-template-columns: 1fr 1fr; min-height: 92svh; }
     .manifesto__imagem :global(.render) { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-    .manifesto__imagem :global(.render picture) { min-height: 0; }
+    .manifesto__imagem :global(.render picture) { min-height: 0; aspect-ratio: auto; }
     .manifesto__imagem :global(.render .render__img) { height: 100%; object-fit: cover; }
   }
 </style>

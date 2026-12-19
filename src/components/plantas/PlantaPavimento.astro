@@ -9,8 +9,9 @@ import { exibivel } from '../../config/tipos';
 import { PRODUCAO } from '../../config/site';
 import ImagemRender from '../ImagemRender.astro';
 
-interface Props { emp: EmpreendimentoInput; destaque?: string; sizes?: string; titulo?: boolean }
-const { emp, destaque, sizes = '(min-width: 64rem) 34vw, 92vw', titulo = true } = Astro.props;
+/** prioridade: a planta é o LCP da página (tipologia, plantas) → eager + fetchpriority high. */
+interface Props { emp: EmpreendimentoInput; destaque?: string; sizes?: string; titulo?: boolean; prioridade?: boolean }
+const { emp, destaque, sizes = '(min-width: 64rem) 34vw, 92vw', titulo = true, prioridade = false } = Astro.props;
 const planta = emp.plantaPavimento!;
 const nomes = new Map(emp.tipologias.map((t) => [t.id, t.nome]));
 const hotspots = planta.hotspots.filter((h) => exibivel({ v: h.pontos, s: h.s }, PRODUCAO));
@@ -23,7 +24,7 @@ const centro = (pts: string) => {
 <div class="planta" data-planta>
   {titulo && <p class="planta__titulo mono">Pavimento-tipo · planta de divulgação</p>}
   <div class="planta__img">
-    <ImagemRender arquivo={planta.imagem} widths={[360, 540, 720]} sizes={sizes} />
+    <ImagemRender arquivo={planta.imagem} widths={[360, 540, 720]} sizes={sizes} loading={prioridade ? 'eager' : 'lazy'} fetchpriority={prioridade ? 'high' : undefined} />
     {hotspots.length > 0 && (
       <svg class="planta__hotspots" viewBox="0 0 100 100" preserveAspectRatio="none" role="group" aria-label="Apartamentos na planta">
         {hotspots.map((h) => {
