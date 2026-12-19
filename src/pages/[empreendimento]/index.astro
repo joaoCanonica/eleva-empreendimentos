@@ -14,10 +14,11 @@ import Cota from '../../components/Cota.astro';
 import { empreendimentos } from '../../content/empreendimentos';
 import type { EmpreendimentoInput } from '../../content/schema';
 import { publicavel } from '../../config/tipos';
-import { empresa } from '../../config/empresa';
 import { SITE } from '../../config/site';
 import { linkWhatsApp } from '../../lib/whatsapp';
-import { CONFORME_MEMORIAL } from '../../lib/legal';
+import { CONFORME_MEMORIAL, LEGENDA_RENDER } from '../../lib/legal';
+import { itemMidia } from '../../lib/midia';
+import { empreendimentoLd, urlAbsoluta } from '../../lib/seo';
 
 export function getStaticPaths() {
   return empreendimentos.map((emp) => ({ params: { empreendimento: emp.slug }, props: { emp } }));
@@ -26,37 +27,24 @@ interface Props { emp: EmpreendimentoInput }
 const { emp } = Astro.props;
 
 const end = publicavel(emp.endereco) ? emp.endereco.v : null;
-const [rua, bairroCidade, cep] = (end ?? '').split(' — ');
-const [bairro, cidadeUf] = (bairroCidade ?? '').split(', ');
+const [rua, bairroCidade] = (end ?? '').split(' — ');
+const cidadeUf = (bairroCidade ?? '').split(', ').at(-1) ?? '';
 const [cidade, uf] = (cidadeUf ?? '').split('/');
 const acab = publicavel(emp.acabamentos) ? emp.acabamentos.v : [];
 
-// JSON-LD só com dado confirmado. Sem nota, sem preço, sem contagem de unidades não confirmada.
-const ld = {
-  '@context': 'https://schema.org',
-  '@type': 'ApartmentComplex',
-  name: emp.nome,
-  ...(end && {
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: rua,
-      addressLocality: cidade,
-      addressRegion: uf,
-      postalCode: cep?.replace('CEP ', ''),
-      addressCountry: 'BR',
-    },
-  }),
-  ...(publicavel(emp.unidadesPorAndar) && publicavel(emp.totalUnidades) && { numberOfAccommodationUnits: emp.totalUnidades.v }),
-  containedInPlace: bairro ? { '@type': 'Place', name: `${bairro}, ${cidade}/${uf}` } : undefined,
-  provider: { '@type': 'Organization', name: empresa.razaoSocial.v, taxID: empresa.cnpj.v },
-};
+// JSON-LD só com dado confirmado (lib/seo): ApartmentComplex + Organization (Base) + Breadcrumb + FAQPage (Faq).
+const og = `/og/${emp.slug}.jpg`;
+const ld = empreendimentoLd(emp, urlAbsoluta(og));
+const ogAlt = emp.midia?.abertura ? `${itemMidia(emp.midia.abertura).alt} ${LEGENDA_RENDER}` : emp.nome;
 ---
 <Base
-  titulo={`${emp.nome} · ${rua}, ${cidade}/${uf} | ${SITE.nome}`}
+  titulo={`${emp.nome} · ${rua}, ${cidade}/${uf}`}
   descricao={`${emp.nome}: ficha técnica, áreas comuns, acabamentos e perguntas frequentes. ${end ?? ''}. ${SITE.desambiguacao}.`}
   nav={{ contexto: 'empreendimento' }}
+  migalhas={[{ nome: emp.nome, caminho: `/${emp.slug}` }]}
+  jsonLd={[ld]}
+  imagem={emp.midia?.abertura ? { caminho: og, alt: ogAlt } : undefined}
 >
-  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(ld)} />
 
   <Abertura emp={emp} imagem={emp.midia?.abertura}>
     <div class="acoes">

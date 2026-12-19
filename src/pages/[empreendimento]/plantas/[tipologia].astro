@@ -37,7 +37,8 @@ const ambientesAviso = !publicavel(t.ambientes);
 const SELO = 'Áreas aproximadas lidas da planta de divulgação — confirmar no memorial/contrato.';
 ---
 <Base
-  titulo={`${t.nome} · Plantas · ${emp.nome} | ${SITE.nome}`}
+  titulo={`${t.nome} · Plantas · ${emp.nome}`}
+  migalhas={[{ nome: emp.nome, caminho: `/${emp.slug}` }, { nome: 'Plantas', caminho: `/${emp.slug}/plantas` }, { nome: t.nome, caminho: `/${emp.slug}/plantas/${t.id}` }]}
   descricao={`${t.nome} do ${emp.nome}${publicavel(t.programa) ? `: ${t.programa.v}` : ''}. ${SITE.desambiguacao}.`}
   nav={{ contexto: `planta:${t.id}` }}
   flutuante={false}

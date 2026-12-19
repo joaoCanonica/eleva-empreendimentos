@@ -8,6 +8,10 @@ import { SITE, PRODUCAO } from '../config/site';
 import { empresa } from '../config/empresa';
 import { publicavel } from '../config/tipos';
 import { assertSemBloqueantes } from '../lib/guard';
+import { tituloCompleto, organizacaoLd, migalhasLd, semAvaliacao, urlAbsoluta, type Migalha } from '../lib/seo';
+import { empreendimentos } from '../content/empreendimentos';
+import { itemMidia } from '../lib/midia';
+import { LEGENDA_RENDER } from '../lib/legal';
 import '../styles/base.css';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,22 +20,38 @@ import { join } from 'node:path';
 if (PRODUCAO) assertSemBloqueantes();
 
 interface Props {
+  /** Parte do título; o layout completa com a desambiguação (lib/seo tituloCompleto). */
   titulo: string;
   descricao: string;
   noindex?: boolean;
-  /** Imagem OG (caminho absoluto em public/) */
-  imagem?: string;
+  /** Imagem OG: caminho de /og/{slug}.jpg (gerada no build). Padrão: a do primeiro empreendimento. */
+  imagem?: { caminho: string; alt: string };
+  /** BreadcrumbList (a partir de Início). */
+  migalhas?: Migalha[];
+  /** JSON-LD extra da página. */
+  jsonLd?: unknown[];
   /** Preload da display (Gambetta) só em páginas com título display acima da dobra. */
   preloadDisplay?: boolean;
   nav?: { tom?: 'claro' | 'escuro'; sobreposta?: boolean; contexto?: ContextoWhatsApp };
   /** WhatsApp flutuante. false em páginas com barra fixa própria (tipologia) e no /contato. */
   flutuante?: boolean;
 }
-const { titulo, descricao, noindex = false, imagem, preloadDisplay = true, nav = {}, flutuante = true } = Astro.props;
+const { titulo: parte, descricao: desc0, noindex = false, imagem: imagem0, migalhas, jsonLd = [], preloadDisplay = true, nav = {}, flutuante = true } = Astro.props;
+const titulo = tituloCompleto(parte);
+// Desambiguação de marca em toda description (regra do prompt 9).
+const descricao = desc0.includes(SITE.desambiguacao) ? desc0 : `${desc0.replace(/\.?\s*$/, '.')} ${SITE.desambiguacao}.`;
+const padrao = empreendimentos.find((e) => e.midia?.abertura);
+const imagem = imagem0 ?? (padrao ? { caminho: `/og/${padrao.slug}.jpg`, alt: `${itemMidia(padrao.midia!.abertura).alt} ${LEGENDA_RENDER}` } : undefined);
+const ogImagem = imagem && urlAbsoluta(imagem.caminho);
+const lds = [organizacaoLd(), migalhas?.length ? migalhasLd([{ nome: 'Início', caminho: '/' }, ...migalhas]) : null, ...jsonLd]
+  .filter(Boolean)
+  .map(semAvaliacao);
 // Só faz preload se o arquivo existir (pipeline scripts/fontes.py).
 const FONTE_DISPLAY = '/fonts/Gambetta-Variable.woff2';
 const temDisplay = preloadDisplay && existsSync(join(process.cwd(), 'public', FONTE_DISPLAY));
-const canonical = SITE.url ? new URL(Astro.url.pathname, SITE.url).href : undefined;
+// build.format 'file' + trailingSlash 'never': /a-eleva.html → /a-eleva; /index.html → /
+const caminho = Astro.url.pathname.replace(/\.html$/, '').replace(/(^|\/)index$/, '$1') || '/';
+const canonical = SITE.url ? new URL(caminho, SITE.url).href : undefined;
 ---
 <!doctype html>
 <html lang="pt-BR">
@@ -52,7 +72,23 @@ const canonical = SITE.url ? new URL(Astro.url.pathname, SITE.url).href : undefi
     <meta property="og:site_name" content={SITE.desambiguacao} />
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descricao} />
-    {imagem && canonical && <meta property="og:image" content={new URL(imagem, canonical).href} />}
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImagem && imagem && (
+      <>
+        <meta property="og:image" content={ogImagem} />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={imagem.alt} />
+      </>
+    )}
+    <meta name="twitter:card" content={ogImagem ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={titulo} />
+    <meta name="twitter:description" content={descricao} />
+    {ogImagem && imagem && <meta name="twitter:image" content={ogImagem} />}
+    {ogImagem && imagem && <meta name="twitter:image:alt" content={imagem.alt} />}
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+    {lds.map((ld) => <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />)}
     <meta name="generator" content={Astro.generator} />
     <slot name="head" />
   </head>

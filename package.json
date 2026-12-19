@@ -13,13 +13,17 @@
     "check": "astro check && node scripts/check-whatsapp.mjs",
     "build": "node scripts/manifest.mjs --check && astro check && node scripts/check-whatsapp.mjs && astro build",
     "build:prod": "PUBLIC_ENV=production pnpm build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "seo:check": "node scripts/valida-ld.mjs"
   },
   "dependencies": {
-    "astro": "^7.5.2"
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
+    "@adobe/structured-data-validator": "^1.7.1",
     "@astrojs/check": "^0.9.12",
+    "@marbec/web-auto-extractor": "^2.2.1",
     "typescript": "^6.0.3"
   }
 }

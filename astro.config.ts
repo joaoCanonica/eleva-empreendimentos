@@ -3,7 +3,48 @@ import type { AstroIntegration } from 'astro';
 import { readFile, readdir, rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeFile } from 'node:fs/promises';
 import { assertSemBloqueantes } from './src/lib/guard';
+import { empresa } from './src/config/empresa';
+
+// Domínio vem de empresa.dominio (PENDENTE). Regra 8: nunca elevaempreendimentos.com.br.
+const dominio = (empresa.dominio as { v: string | null; s: string });
+const SITE_URL = dominio.s === 'confirmado' && dominio.v ? `https://${dominio.v.replace(/^https?:\/\//, '').replace(/\/$/, '')}` : undefined;
+const PRODUCAO = process.env.PUBLIC_ENV === 'production';
+
+/**
+ * robots.txt + sitemap.xml no fim do build. Sitemap só com domínio confirmado e só páginas indexáveis
+ * (sem meta noindex). Fora de produção, robots bloqueia tudo (as páginas também levam noindex).
+ */
+function seoArquivos(): AstroIntegration {
+  return {
+    name: 'eleva:seo',
+    hooks: {
+      'astro:build:done': async ({ dir, logger }) => {
+        const raiz = fileURLToPath(dir);
+        const urls: string[] = [];
+        if (SITE_URL) {
+          for (const f of (await readdir(raiz, { recursive: true })).sort()) {
+            if (!f.endsWith('.html') || f.startsWith('_') || /(^|\/)404\.html$/.test(f)) continue;
+            const html = await readFile(join(raiz, f), 'utf8');
+            if (/<meta name="robots" content="noindex/.test(html)) continue;
+            const caminho = '/' + f.replace(/\\/g, '/').replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '');
+            urls.push(new URL(caminho, SITE_URL).href.replace(/\/$/, caminho === '/' ? '/' : ''));
+          }
+          await writeFile(
+            join(raiz, 'sitemap.xml'),
+            `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`,
+          );
+        }
+        const robots = PRODUCAO && SITE_URL
+          ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
+          : 'User-agent: *\nDisallow: /\n';
+        await writeFile(join(raiz, 'robots.txt'), robots);
+        logger.info(`robots.txt (${PRODUCAO && SITE_URL ? 'indexável' : 'bloqueado'}) · sitemap: ${SITE_URL ? `${urls.length} URL(s)` : 'sem domínio confirmado, não gerado'}`);
+      },
+    },
+  };
+}
 
 /** Regra 1/2: `astro build` com PUBLIC_ENV=production falha se houver campo 'bloqueante'. */
 function guardEleva(): AstroIntegration {
@@ -48,10 +89,11 @@ function guardEleva(): AstroIntegration {
 }
 
 export default defineConfig({
+  site: SITE_URL,
   // Domínio PENDENTE (regra 8: não usar elevaempreendimentos.com.br). Definir `site` quando houver.
   trailingSlash: 'never',
   // CSS total ≈ 6–7 KB gz por página: inline elimina o round-trip bloqueante (LCP).
   build: { format: 'file', inlineStylesheets: 'always' },
-  integrations: [guardEleva()],
+  integrations: [guardEleva(), seoArquivos()],
   devToolbar: { enabled: false },
 });

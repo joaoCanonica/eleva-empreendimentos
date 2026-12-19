@@ -27,7 +27,8 @@ const primeiros = empreendimentos.flatMap((e) => e.obra).map((m) => m.data).sort
 const ultimo = maisRecente(empreendimentos.flatMap((e) => e.obra));
 ---
 <Base
-  titulo={`A Eleva · De Aurora para Ituporanga | ${SITE.nome}`}
+  titulo={`A Eleva · De Aurora para Ituporanga`}
+  migalhas={[{ nome: 'A Eleva', caminho: '/a-eleva' }]}
   descricao={`${empresa.razaoSocial.v}, incorporadora${sedeCidade ? ` com sede em ${sedeCidade}` : ''}. ${SITE.desambiguacao}.`}
   nav={{ contexto: 'eleva' }}
 >

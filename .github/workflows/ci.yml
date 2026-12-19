@@ -23,6 +23,8 @@ jobs:
         run: node scripts/check-whatsapp.mjs
       - name: Build (dev)
         run: pnpm build
+      - name: JSON-LD (schema.org + rich results, sem AggregateRating/Review)
+        run: pnpm seo:check
       - name: Trava legal (produção só falha por campo bloqueante)
         run: |
           if PUBLIC_ENV=production pnpm exec astro build > prod.log 2>&1; then

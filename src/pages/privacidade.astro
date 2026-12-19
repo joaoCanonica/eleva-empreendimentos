@@ -17,7 +17,8 @@ const encarregado: Empresa['encarregado'] = empresa.encarregado; // tipo amplo (
 const enc = publicavel(encarregado) ? encarregado.v : null;
 ---
 <Base
-  titulo={`Política de privacidade | ${SITE.nome}`}
+  titulo={`Política de privacidade`}
+  migalhas={[{ nome: 'Política de privacidade', caminho: '/privacidade' }]}
   descricao={`Como a ${empresa.nomeFantasia.v} trata dados pessoais neste site (LGPD). ${SITE.desambiguacao}.`}
   nav={{ contexto: 'contato' }}
 >

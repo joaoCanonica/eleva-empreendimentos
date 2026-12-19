@@ -34,7 +34,8 @@ const itens = empreendimentos
 const nomes = itens.map((i) => i.emp.nome).join(', ');
 ---
 <Base
-  titulo={`Localização · ${nomes} | ${SITE.nome}`}
+  titulo={`Localização · ${nomes}`}
+  migalhas={[{ nome: 'Localização', caminho: '/localizacao' }]}
   descricao={`Onde fica o ${nomes}: ${itens.map((i) => i.endereco).join('; ')}. ${SITE.desambiguacao}.`}
   nav={{ contexto: 'localizacao' }}
 >

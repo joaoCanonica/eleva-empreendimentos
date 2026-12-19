@@ -19,7 +19,8 @@ const d = (empresa.whatsapp.v ?? '').replace(/^55/, '');
 const foneLegivel = d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d;
 ---
 <Base
-  titulo={`Contato | ${SITE.nome}`}
+  titulo={`Contato`}
+  migalhas={[{ nome: 'Contato', caminho: '/contato' }]}
   descricao={`Fale com a ${empresa.nomeFantasia.v} pelo WhatsApp ${foneLegivel}. ${SITE.desambiguacao}.`}
   nav={{ contexto: 'contato' }}
   flutuante={false}

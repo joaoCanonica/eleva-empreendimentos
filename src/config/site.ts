@@ -1,3 +1,11 @@
+import { empresa as emp, type Empresa } from './empresa';
+import { publicavel } from './tipos';
+
+const dominio: Empresa['dominio'] = emp.dominio; // tipo amplo (config 'as const')
+if (dominio.v && /elevaempreendimentos\.com\.br/i.test(dominio.v)) {
+  throw new Error('[site] elevaempreendimentos.com.br é de outra empresa (regra 8).');
+}
+
 /** Ambiente de publicação. Só `PUBLIC_ENV=production` ativa as travas de produção. */
 export const PRODUCAO = import.meta.env.PUBLIC_ENV === 'production';
 
@@ -8,8 +16,11 @@ export const SITE = {
   nome: 'Eleva Empreendimentos',
   desambiguacao: 'Eleva Empreendimentos · Ituporanga/SC',
   idioma: 'pt-BR',
-  /** Regra 8: elevaempreendimentos.com.br pertence a outra empresa. Domínio PENDENTE. */
-  url: undefined as string | undefined,
+  /**
+   * Regra 8: elevaempreendimentos.com.br pertence a outra empresa. Vem de empresa.dominio (PENDENTE).
+   * Sem domínio: sem canonical, sem og:image absoluta, sem sitemap (tudo que exige URL absoluta).
+   */
+  url: publicavel(dominio) ? `https://${dominio.v.replace(/^https?:\/\//, '').replace(/\/$/, '')}` : undefined,
 } as const;
 
 /**
