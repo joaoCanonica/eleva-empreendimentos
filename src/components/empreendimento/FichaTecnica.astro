@@ -1,0 +1,81 @@
+---
+/**
+ * Ficha técnica em <table> semântica (th scope="row").
+ * confirmado/opcional com valor: publica. aviso: só no dev, marcado "a confirmar" (sem valor: só a marca).
+ */
+import type { EmpreendimentoInput } from '../../content/schema';
+import { fichaTecnica } from '../../lib/empreendimento';
+import { PRODUCAO } from '../../config/site';
+import Cota from '../Cota.astro';
+
+interface Props { emp: EmpreendimentoInput }
+const { emp } = Astro.props;
+const linhas = fichaTecnica(emp).filter((l) => {
+  if (l.status === 'aviso' || l.status === 'bloqueante') return !PRODUCAO;
+  return l.valor !== null && l.valor !== '';
+});
+---
+<section id="ficha" class="ficha-tec grade secao-adiada" aria-labelledby="ficha-titulo">
+  <header class="ficha-tec__cabeca">
+    <Cota valor="Nív. 1" rotulo="Ficha técnica" linha led />
+    <h2 id="ficha-titulo" class="h2">Ficha técnica</h2>
+  </header>
+  <table class="ficha-tec__tabela">
+    <caption class="visualmente-oculto">Ficha técnica do {emp.nome}</caption>
+    <tbody>
+      {linhas.map((l) => (
+        <tr class:list={{ aviso: l.status !== 'confirmado' && l.status !== 'opcional' }} data-status={l.status}>
+          <th scope="row">{l.chave}</th>
+          <td>
+            {l.valor}
+            {l.status !== 'confirmado' && l.status !== 'opcional' && (
+              <span class="ficha-tec__marca">{l.valor ? ' · ' : ''}a confirmar</span>
+            )}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</section>
+
+<style>
+  .ficha-tec { padding-block: var(--secao); row-gap: var(--e-5); }
+  .ficha-tec__cabeca { display: grid; gap: var(--e-3); }
+  .ficha-tec__cabeca h2 { margin: 0; }
+  .ficha-tec__tabela { width: 100%; border-collapse: collapse; }
+  .ficha-tec__tabela th, .ficha-tec__tabela td {
+    padding: var(--e-2) 0;
+    border-top: var(--linha);
+    text-align: left;
+    vertical-align: baseline;
+  }
+  .ficha-tec__tabela tr:last-child > * { border-bottom: var(--linha); }
+  .ficha-tec__tabela th {
+    width: 34%;
+    padding-right: var(--e-3);
+    font-family: var(--f-mono);
+    font-size: var(--t-micro);
+    font-weight: 500;
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--tinta-2);
+  }
+  .ficha-tec__marca {
+    font-family: var(--f-mono);
+    font-size: var(--t-micro);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-mono);
+    color: var(--tinta-2);
+  }
+  tr.aviso td { outline: 1px dashed var(--vidro); outline-offset: -1px; padding-inline: var(--e-1); }
+  @media (max-width: 40rem) {
+    .ficha-tec__tabela tr { display: grid; border-top: var(--linha); padding-block: var(--e-2); }
+    .ficha-tec__tabela tr:last-child { border-bottom: var(--linha); }
+    .ficha-tec__tabela th, .ficha-tec__tabela td { border: 0 !important; padding: 0; width: auto; }
+    .ficha-tec__tabela td { padding-top: var(--e-1); }
+  }
+  @media (min-width: 64rem) {
+    .ficha-tec__cabeca { grid-column: 1 / span 4; align-content: start; }
+    .ficha-tec__tabela { grid-column: 5 / -1; }
+  }
+</style>

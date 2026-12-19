@@ -1,0 +1,133 @@
+---
+/**
+ * Página do empreendimento (página GEO principal). Uma rota por empreendimento do registro.
+ * Ordem do HTML = ordem de leitura sem CSS: abertura → ficha → áreas comuns → acabamentos → filme → FAQ → contato.
+ */
+import Base from '../../layouts/Base.astro';
+import Abertura from '../../components/empreendimento/Abertura.astro';
+import FichaTecnica from '../../components/empreendimento/FichaTecnica.astro';
+import AreasComuns from '../../components/empreendimento/AreasComuns.astro';
+import Filme from '../../components/empreendimento/Filme.astro';
+import Faq from '../../components/empreendimento/Faq.astro';
+import Botao from '../../components/Botao.astro';
+import Cota from '../../components/Cota.astro';
+import { empreendimentos } from '../../content/empreendimentos';
+import type { EmpreendimentoInput } from '../../content/schema';
+import { publicavel } from '../../config/tipos';
+import { empresa } from '../../config/empresa';
+import { SITE } from '../../config/site';
+import { linkWhatsApp } from '../../lib/whatsapp';
+import { CONFORME_MEMORIAL } from '../../lib/legal';
+
+export function getStaticPaths() {
+  return empreendimentos.map((emp) => ({ params: { empreendimento: emp.slug }, props: { emp } }));
+}
+interface Props { emp: EmpreendimentoInput }
+const { emp } = Astro.props;
+
+const end = publicavel(emp.endereco) ? emp.endereco.v : null;
+const [rua, bairroCidade, cep] = (end ?? '').split(' — ');
+const [bairro, cidadeUf] = (bairroCidade ?? '').split(', ');
+const [cidade, uf] = (cidadeUf ?? '').split('/');
+const acab = publicavel(emp.acabamentos) ? emp.acabamentos.v : [];
+
+// JSON-LD só com dado confirmado. Sem nota, sem preço, sem contagem de unidades não confirmada.
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'ApartmentComplex',
+  name: emp.nome,
+  ...(end && {
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: rua,
+      addressLocality: cidade,
+      addressRegion: uf,
+      postalCode: cep?.replace('CEP ', ''),
+      addressCountry: 'BR',
+    },
+  }),
+  ...(publicavel(emp.unidadesPorAndar) && publicavel(emp.totalUnidades) && { numberOfAccommodationUnits: emp.totalUnidades.v }),
+  containedInPlace: bairro ? { '@type': 'Place', name: `${bairro}, ${cidade}/${uf}` } : undefined,
+  provider: { '@type': 'Organization', name: empresa.razaoSocial.v, taxID: empresa.cnpj.v },
+};
+---
+<Base
+  titulo={`${emp.nome} · ${rua}, ${cidade}/${uf} | ${SITE.nome}`}
+  descricao={`${emp.nome}: ficha técnica, áreas comuns, acabamentos e perguntas frequentes. ${end ?? ''}. ${SITE.desambiguacao}.`}
+  nav={{ contexto: 'empreendimento' }}
+>
+  <script type="application/ld+json" slot="head" is:inline set:html={JSON.stringify(ld)} />
+
+  <Abertura emp={emp} imagem={emp.midia?.abertura}>
+    <div class="acoes">
+      <Botao href={linkWhatsApp('empreendimento')}>Consultar disponibilidade</Botao>
+      {emp.midia?.filme && <Filme video={emp.midia.filme.video} poster={emp.midia.filme.poster} titulo={`Filme do ${emp.nome}`} duracaoSegundos={emp.midia.filme.duracaoSegundos} />}
+    </div>
+  </Abertura>
+
+  <FichaTecnica emp={emp} />
+
+  <AreasComuns itens={emp.midia?.areasComuns ?? []} />
+
+  {acab.length > 0 && (
+    <section id="acabamentos" class="acabamentos grade secao-adiada" aria-labelledby="acab-titulo">
+      <header class="acabamentos__cabeca">
+        <Cota valor="Nív. 3" rotulo="Acabamentos" linha led />
+        <h2 id="acab-titulo" class="h2">Acabamentos</h2>
+      </header>
+      <div class="acabamentos__corpo">
+        <ul class="acabamentos__lista" role="list">
+          {acab.map((a, i) => <li data-revela style={`--i:${i}`}>{a}</li>)}
+        </ul>
+        <p class="mono secundario acabamentos__nota">Especificações {CONFORME_MEMORIAL}.</p>
+      </div>
+    </section>
+  )}
+
+  <Faq emp={emp} />
+
+  <section id="contato" class="contato tom-escuro secao-adiada" aria-labelledby="contato-titulo">
+    <div class="grade contato__grade">
+      <hr class="linha-led" data-revela />
+      <Cota valor="Cobertura" linha led />
+      <h2 id="contato-titulo" class="display-2">Consulte o {emp.nome}.</h2>
+      <p class="lead secundario">Disponibilidade, plantas e andamento da obra, direto com a Eleva.</p>
+      <div class="acoes">
+        <Botao href={linkWhatsApp('empreendimento')} externo>Conversar no WhatsApp</Botao>
+        <Botao href={`/${emp.slug}/plantas`} variante="secundario">Ver as plantas</Botao>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../../scripts/revela';
+</script>
+
+<style>
+  .acoes { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-2); }
+  .acabamentos { padding-block: var(--secao); row-gap: var(--e-5); }
+  .acabamentos__cabeca { display: grid; gap: var(--e-3); align-content: start; }
+  .acabamentos__cabeca h2 { margin: 0; }
+  .acabamentos__lista { list-style: none; margin: 0; padding: 0; display: grid; }
+  .acabamentos__lista li {
+    padding-block: var(--e-2);
+    border-top: var(--linha);
+    font-family: var(--f-display);
+    font-size: var(--t-h3);
+    line-height: var(--lh-titulo);
+  }
+  .acabamentos__lista li:last-child { border-bottom: var(--linha); }
+  .acabamentos__nota { margin: var(--e-3) 0 0; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: var(--tracking-mono); }
+  .contato { padding-block: var(--secao); }
+  .contato__grade { row-gap: var(--e-3); }
+  .contato h2, .contato p { margin: 0; }
+  @media (min-width: 48rem) {
+    .acabamentos__lista { grid-template-columns: 1fr 1fr; column-gap: var(--calha); }
+    .acabamentos__lista li:nth-last-child(2):nth-child(odd) { border-bottom: var(--linha); }
+  }
+  @media (min-width: 64rem) {
+    .acabamentos__cabeca { grid-column: 1 / span 4; }
+    .acabamentos__corpo { grid-column: 5 / -1; }
+  }
+</style>

@@ -67,6 +67,15 @@ export const empreendimentoSchema = z
         calcada: z.number().min(0).max(100),
       })
       .optional(),
+    /** Mídia editorial da página do empreendimento (caminhos de src/lib/midia). */
+    midia: z
+      .object({
+        abertura: z.string(),
+        areasComuns: z.array(z.object({ arquivo: z.string(), rotulo: z.string() })),
+        /** duracaoSegundos medida no arquivo (ffprobe), não estimada. */
+        filme: z.object({ video: z.string(), poster: z.string(), duracaoSegundos: z.number().positive().optional() }).optional(),
+      })
+      .optional(),
     obra: z.array(
       z.object({
         /** AAAA-MM ou AAAA-MM-DD */

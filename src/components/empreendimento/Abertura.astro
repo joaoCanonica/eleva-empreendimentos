@@ -1,0 +1,57 @@
+---
+/** Abertura: fachada em perspectiva + nome + status + endereço + aviso legal completo. É o LCP da página. */
+import ImagemRender from '../ImagemRender.astro';
+import Etiqueta from '../Etiqueta.astro';
+import Cota from '../Cota.astro';
+import AvisoLegal from '../AvisoLegal.astro';
+import type { EmpreendimentoInput } from '../../content/schema';
+import { publicavel } from '../../config/tipos';
+
+interface Props { emp: EmpreendimentoInput; imagem?: string }
+const { emp, imagem } = Astro.props;
+const status = publicavel(emp.status) ? emp.status.v : null;
+const end = publicavel(emp.endereco) ? emp.endereco.v.split(' — ') : null;
+---
+<section id="abertura" class="abertura" aria-labelledby="emp-titulo">
+  <div class="grade abertura__grade">
+    {imagem && (
+      <div class="abertura__imagem">
+        <ImagemRender
+          arquivo={imagem}
+          widths={[360, 600, 800, 1080, 1440]}
+          sizes="(min-width: 64rem) 40vw, calc(100vw - 12vw)"
+          quality={48}
+          loading="eager"
+          fetchpriority="high"
+          legendaCompacta
+        />
+      </div>
+    )}
+    <div class="abertura__texto">
+      <Cota valor="+0,00" rotulo={end?.[0] ?? emp.nome} linha led />
+      {status && <Etiqueta tom="led">{status}</Etiqueta>}
+      <h1 id="emp-titulo" class="display-1 abertura__titulo">{emp.nome}</h1>
+      {end && (
+        <address class="abertura__endereco">
+          {end.map((parte, i) => <span class:list={[{ 'lead': i === 0, 'mono secundario': i === 2 }]}>{parte}</span>)}
+        </address>
+      )}
+      <slot />
+      <AvisoLegal emp={emp} variante="completo" class="abertura__aviso" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .abertura { padding-block: var(--e-4) var(--secao); }
+  .abertura__grade { row-gap: var(--e-5); align-items: end; }
+  .abertura__texto { display: grid; gap: var(--e-3); justify-items: start; }
+  .abertura__titulo { margin: 0; }
+  .abertura__endereco { display: grid; gap: var(--e-1); font-style: normal; }
+  .abertura__texto :global(.abertura__aviso) { margin-top: var(--e-4); padding-top: var(--e-2); border-top: var(--linha); color: var(--tinta-2); }
+  .abertura__imagem :global(.render__img) { aspect-ratio: 4 / 5; object-fit: cover; max-height: 78svh; }
+  @media (min-width: 64rem) {
+    .abertura__imagem { grid-column: 1 / span 5; }
+    .abertura__texto { grid-column: 7 / -1; padding-bottom: var(--e-6); }
+  }
+</style>

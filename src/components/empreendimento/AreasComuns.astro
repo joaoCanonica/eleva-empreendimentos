@@ -1,0 +1,65 @@
+---
+/**
+ * Áreas comuns: galeria editorial em colunas verticais escalonadas (frames 720×1280, qualidade B).
+ * Nunca full-width: no desktop cada quadro ocupa ~1/5 da grade e nunca passa de 720 px de origem.
+ */
+import ImagemRender from '../ImagemRender.astro';
+import Cota from '../Cota.astro';
+
+interface Props { itens: readonly { arquivo: string; rotulo: string }[] }
+const { itens } = Astro.props;
+---
+{itens.length > 0 && (
+  <section id="areas-comuns" class="areas tom-concreto secao-adiada" aria-labelledby="areas-titulo">
+    <div class="grade areas__grade">
+      <header class="areas__cabeca">
+        <Cota valor="Nív. 2" rotulo="Áreas comuns" linha led />
+        <h2 id="areas-titulo" class="display-2" data-revela>Áreas comuns</h2>
+      </header>
+      <ol class="areas__lista" role="list">
+        {itens.map((it, i) => (
+          <li class="areas__item" style={`--i:${i}`} data-revela>
+            <p class="areas__rotulo mono"><span aria-hidden="true">{String(i + 1).padStart(2, '0')} · </span>{it.rotulo}</p>
+            <ImagemRender
+              arquivo={it.arquivo}
+              widths={[360, 540, 720]}
+              sizes="(min-width: 64rem) 18vw, (min-width: 40rem) 30vw, 44vw"
+              legendaCompacta
+            />
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+)}
+
+<style>
+  .areas { padding-block: var(--secao); }
+  .areas__grade { row-gap: var(--e-6); }
+  .areas__cabeca { display: grid; gap: var(--e-3); }
+  .areas__cabeca h2 { margin: 0; }
+  .areas__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--e-5) var(--calha);
+    align-items: start;
+  }
+  /* Escalonado: coluna par desce meio quadro (ritmo de pavimentos). */
+  .areas__item:nth-child(even) { margin-top: var(--e-10); }
+  .areas__item { display: grid; gap: var(--e-1); }
+  .areas__rotulo { margin: 0; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: var(--tracking-mono); }
+  .areas__item :global(.render__img) { aspect-ratio: 9 / 16; object-fit: cover; }
+  @media (min-width: 40rem) {
+    .areas__lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .areas__item:nth-child(even) { margin-top: 0; }
+    .areas__item:nth-child(3n + 2) { margin-top: var(--e-10); }
+  }
+  @media (min-width: 64rem) {
+    .areas__lista { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 72rem; }
+    .areas__item:nth-child(3n + 2) { margin-top: 0; }
+    .areas__item:nth-child(even) { margin-top: var(--e-12); }
+  }
+</style>

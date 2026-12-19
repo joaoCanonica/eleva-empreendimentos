@@ -1,0 +1,127 @@
+---
+/**
+ * FAQ factual: respostas SÓ com dado do config. Pergunta sem resposta confirmada não entra.
+ * 'aviso' aparece só no dev (marcado) e nunca entra no JSON-LD.
+ */
+import type { EmpreendimentoInput } from '../../content/schema';
+import { exibivel, publicavel, type Status } from '../../config/tipos';
+import { PRODUCAO } from '../../config/site';
+import { empresa } from '../../config/empresa';
+import { textoIncorporacao, CONFORME_MEMORIAL } from '../../lib/legal';
+import { tipologiasResumo } from '../../lib/empreendimento';
+import { maisRecente, dataLonga } from '../../lib/datas';
+import { lista } from '../../lib/formato';
+import Cota from '../Cota.astro';
+
+interface Props { emp: EmpreendimentoInput }
+const { emp } = Astro.props;
+
+type Item = { p: string; r: string; s: Status };
+const itens: Item[] = [];
+const add = (p: string, r: string | null | undefined, s: Status) => { if (r) itens.push({ p, r, s }); };
+
+add(`Onde fica o ${emp.nome}?`, publicavel(emp.endereco) ? `${emp.endereco.v}.` : null, 'confirmado');
+add(
+  'Quantos apartamentos há por andar?',
+  exibivel(emp.unidadesPorAndar, PRODUCAO) ? `${emp.unidadesPorAndar.v} apartamentos por andar.` : null,
+  emp.unidadesPorAndar.s,
+);
+const tip = tipologiasResumo(emp);
+add('Quais são as tipologias?', tip ? `${tip}.` : null, 'confirmado');
+const comuns = publicavel(emp.diferenciaisComuns) ? emp.diferenciaisComuns.v : [];
+add('Tem elevador?', comuns.some((c) => /^Elevador$/i.test(c)) ? 'Sim. O prédio tem elevador.' : null, 'confirmado');
+const inc = textoIncorporacao(emp);
+add('Qual é o registro da incorporação?', inc.texto, inc.pendente ? 'aviso' : 'confirmado');
+add(
+  'Quem é a incorporadora?',
+  publicavel(empresa.razaoSocial) && publicavel(empresa.cnpj)
+    ? `${empresa.razaoSocial.v}, CNPJ ${empresa.cnpj.v}${publicavel(empresa.sede) ? `, com sede em ${empresa.sede.v}` : ''}.`
+    : null,
+  'confirmado',
+);
+const ultimo = maisRecente(emp.obra);
+add(
+  'Em que fase está a obra?',
+  publicavel(emp.status) ? `${emp.status.v.charAt(0).toUpperCase()}${emp.status.v.slice(1)}.${ultimo ? ` Último registro: ${ultimo.marco.toLowerCase()}, em ${dataLonga(ultimo.data)}.` : ''}` : null,
+  'confirmado',
+);
+const acab = publicavel(emp.acabamentos) ? emp.acabamentos.v : [];
+add(
+  'Quais são os acabamentos?',
+  acab.length ? `${lista(acab.map((a, i) => (i ? a.charAt(0).toLowerCase() + a.slice(1) : a)))}, ${CONFORME_MEMORIAL}.` : null,
+  'confirmado',
+);
+add(
+  'Como falar com a Eleva?',
+  publicavel(empresa.whatsapp) ? `Pelo WhatsApp (47) 98823-3229${publicavel(empresa.instagram) ? ' ou pelo Instagram @elevaempreendimentos' : ''}.` : null,
+  'confirmado',
+);
+
+const visiveis = itens.filter((i) => i.s === 'confirmado' || !PRODUCAO);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: itens
+    .filter((i) => i.s === 'confirmado')
+    .map((i) => ({ '@type': 'Question', name: i.p, acceptedAnswer: { '@type': 'Answer', text: i.r } })),
+};
+---
+<section id="perguntas" class="faq grade secao-adiada" aria-labelledby="faq-titulo">
+  <header class="faq__cabeca">
+    <Cota valor="Nív. 5" rotulo="Perguntas" linha led />
+    <h2 id="faq-titulo" class="h2">Perguntas frequentes</h2>
+  </header>
+  <div class="faq__lista">
+    {visiveis.map((i) => (
+      <details class:list={['faq__item', { 'faq__item--aviso': i.s !== 'confirmado' }]}>
+        <summary class="faq__pergunta">{i.p}</summary>
+        <p class="faq__resposta">
+          {i.r}
+          {i.s !== 'confirmado' && <span class="faq__marca"> · a confirmar</span>}
+        </p>
+      </details>
+    ))}
+  </div>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+</section>
+
+<style>
+  .faq { padding-block: var(--secao); row-gap: var(--e-5); }
+  .faq__cabeca { display: grid; gap: var(--e-3); align-content: start; }
+  .faq__cabeca h2 { margin: 0; }
+  .faq__item { border-top: var(--linha); }
+  .faq__item:last-child { border-bottom: var(--linha); }
+  .faq__item--aviso { outline: 1px dashed var(--vidro); outline-offset: -1px; }
+  .faq__pergunta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--e-2);
+    min-height: var(--toque);
+    padding-block: var(--e-2);
+    font-family: var(--f-display);
+    font-size: var(--t-h3);
+    line-height: var(--lh-titulo);
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq__pergunta::-webkit-details-marker { display: none; }
+  /* Cota como marcador: ▽ fechado, linha de nível quando aberto. */
+  .faq__pergunta::after {
+    content: '';
+    flex: none;
+    width: 12px;
+    height: 10px;
+    background: var(--led);
+    clip-path: polygon(0 0, 100% 0, 50% 100%, 42% 84%, 58% 84%, 82% 14%, 18% 14%, 42% 84%, 50% 100%);
+    transition: transform var(--d-curta) var(--ease-arq);
+  }
+  .faq__item[open] .faq__pergunta::after { transform: rotate(180deg); }
+  .faq__resposta { margin: 0; padding-bottom: var(--e-3); max-width: 60ch; color: var(--tinta-2); }
+  .faq__marca { font-family: var(--f-mono); font-size: var(--t-micro); text-transform: uppercase; letter-spacing: var(--tracking-mono); }
+  @media (prefers-reduced-motion: reduce) { .faq__pergunta::after { transition: none; } }
+  @media (min-width: 64rem) {
+    .faq__cabeca { grid-column: 1 / span 4; }
+    .faq__lista { grid-column: 5 / -1; }
+  }
+</style>

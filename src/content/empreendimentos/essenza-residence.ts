@@ -89,6 +89,19 @@ export const essenza = {
     topos: [79, 59.3, 40.3, 22], // térreo, 1º, 2º, 3º pavimento
     calcada: 100,
   },
+  // Mídia editorial da página /essenza-residence (rótulos = diferenciaisComuns confirmados).
+  midia: {
+    abertura: 'fachada/fachada-perspectiva-crepusculo.jpg',
+    areasComuns: [
+      { arquivo: 'renders/hall-entrada.jpg', rotulo: 'Hall de entrada' },
+      { arquivo: 'renders/hall-elevador.jpg', rotulo: 'Hall do elevador' },
+      { arquivo: 'renders/circulacao-interna.jpg', rotulo: 'Circulação' },
+      { arquivo: 'renders/salao-de-festas-gourmet.jpg', rotulo: 'Salão de festas' },
+      { arquivo: 'renders/espaco-kids.jpg', rotulo: 'Espaço kids' },
+    ],
+    // duração medida com ffprobe no arquivo: 93,4 s
+    filme: { video: 'video/essenza-filme-oficial.mp4', poster: 'video/essenza-filme-oficial-poster.jpg', duracaoSegundos: 93.4 },
+  },
   // Diário — datas confirmadas pelo Instagram. Adicionar marco = 1 objeto.
   obra: [
     { data: '2026-01', marco: 'Lançamento do Essenza Residence' },
