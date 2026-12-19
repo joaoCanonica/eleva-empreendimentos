@@ -10,8 +10,11 @@ export interface Empresa {
   instagram: Campo<string>;
   email: Campo<string>;
   horario: Campo<string>;
-  socios: Campo<string[]>;
+  /** Só com autorização registrada. Sem foto: rosto real exige autorização no manifest (regra 7). */
+  socios: Campo<{ nome: string; papel: string }[]>;
   dominio: Campo<string>;
+  /** Encarregado pelo tratamento de dados (LGPD art. 41): nome e canal. */
+  encarregado: Campo<{ nome: string; contato: string }>;
 }
 
 export const empresa = {
@@ -25,4 +28,5 @@ export const empresa = {
   horario: { v: null, s: 'aviso' }, // PENDENTE
   socios: { v: null, s: 'opcional' }, // só com autorização
   dominio: { v: null, s: 'aviso' }, // PENDENTE (não usar elevaempreendimentos.com.br — regra 8)
+  encarregado: { v: null, s: 'aviso' }, // PENDENTE — encarregado LGPD (art. 41)
 } as const satisfies Empresa;

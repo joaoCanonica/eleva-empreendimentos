@@ -1,0 +1,177 @@
+---
+/**
+ * FORMULÁRIO DE CONTATO SEM BACKEND — monta a mensagem no navegador e abre o WhatsApp (linkWhatsApp).
+ * Nada é enviado a servidor nem guardado. Campos de texto sem `name`: sem JS, o envio nativo vai só ao
+ * WhatsApp, com o texto padrão (input oculto "text") e a opção de interesse; nunca nome, telefone ou mensagem.
+ * Acessível: <label> em todo campo, fieldset/legend no interesse, erros inline (aria-invalid +
+ * aria-describedby) e resumo em região aria-live; foco vai ao primeiro campo com erro.
+ */
+import Botao from '../Botao.astro';
+import type { EmpreendimentoInput } from '../../content/schema';
+import { linkWhatsApp } from '../../lib/whatsapp';
+
+interface Props { emp: EmpreendimentoInput }
+const { emp } = Astro.props;
+const base = new URL(linkWhatsApp('contato'));
+const acao = `${base.origin}${base.pathname}`;
+const textoPadrao = base.searchParams.get('text') ?? '';
+const interesses = [...emp.tipologias.map((t) => t.nome), 'Visita', 'Outro'];
+---
+<form class="form" action={acao} method="get" target="_blank" data-form-contato data-emp={emp.nome} aria-describedby="form-nota">
+  <p id="form-nota" class="form__nota secundario">
+    Os campos montam uma mensagem que abre no seu WhatsApp. Nada é enviado ao site nem guardado.
+  </p>
+  <div class="form__resumo" data-resumo aria-live="polite" tabindex="-1"></div>
+
+  <div class="campo">
+    <label for="f-nome">Nome</label>
+    <input id="f-nome" type="text" autocomplete="name" required maxlength="80" aria-describedby="f-nome-erro" data-campo="nome" />
+    <p id="f-nome-erro" class="campo__erro" data-erro hidden></p>
+  </div>
+
+  <div class="campo">
+    <label for="f-tel">WhatsApp <span class="secundario">(opcional)</span></label>
+    <input id="f-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" aria-describedby="f-tel-dica f-tel-erro" data-campo="whatsapp" />
+    <p id="f-tel-dica" class="campo__dica secundario">Com DDD. Ex.: (47) 90000-0000</p>
+    <p id="f-tel-erro" class="campo__erro" data-erro hidden></p>
+  </div>
+
+  <fieldset class="campo campo--grupo" aria-describedby="f-interesse-erro" data-campo="interesse">
+    <legend>Interesse</legend>
+    <div class="opcoes">
+      {interesses.map((i, n) => (
+        <label class="opcao">
+          <input type="radio" name="interesse-local" value={i} required={n === 0} />
+          <span>{i}</span>
+        </label>
+      ))}
+    </div>
+    <p id="f-interesse-erro" class="campo__erro" data-erro hidden></p>
+  </fieldset>
+
+  <div class="campo">
+    <label for="f-msg">Mensagem <span class="secundario">(opcional)</span></label>
+    <textarea id="f-msg" rows="4" maxlength="500" data-campo="mensagem"></textarea>
+  </div>
+
+  <div class="campo campo--check">
+    <label class="opcao">
+      <input id="f-ok" type="checkbox" required aria-describedby="f-ok-erro" data-campo="consentimento" />
+      <span>Li a <a href="/privacidade">política de privacidade</a> e concordo em enviar estes dados à Eleva pelo WhatsApp.</span>
+    </label>
+    <p id="f-ok-erro" class="campo__erro" data-erro hidden></p>
+  </div>
+
+  <input type="hidden" name="text" value={textoPadrao} />
+  <Botao type="submit">Abrir no WhatsApp</Botao>
+  <p class="form__status secundario" data-status aria-live="polite"></p>
+</form>
+
+<script>
+  import { linkWhatsApp } from '../../lib/whatsapp';
+  import { montarMensagem, telefoneValido } from '../../lib/contato';
+
+  const form = document.querySelector<HTMLFormElement>('[data-form-contato]');
+  if (form) {
+    form.noValidate = true;
+    const q = <T extends Element>(s: string) => form.querySelector<T>(s)!;
+    const nome = q<HTMLInputElement>('#f-nome');
+    const tel = q<HTMLInputElement>('#f-tel');
+    const msg = q<HTMLTextAreaElement>('#f-msg');
+    const ok = q<HTMLInputElement>('#f-ok');
+    const grupo = q<HTMLFieldSetElement>('[data-campo="interesse"]');
+    const resumo = q<HTMLElement>('[data-resumo]');
+    const status = q<HTMLElement>('[data-status]');
+
+    // soLimpar: durante a digitação só some erro já mostrado; erro novo só no envio (evita pulo de layout).
+    let soLimpar = false;
+    const marcar = (alvo: HTMLElement, erroId: string, texto: string | null) => {
+      const erro = form.querySelector<HTMLElement>(`#${erroId}`)!;
+      if (soLimpar && texto && erro.hidden) return null;
+      erro.textContent = texto ?? '';
+      erro.hidden = !texto;
+      if (texto) alvo.setAttribute('aria-invalid', 'true');
+      else alvo.removeAttribute('aria-invalid');
+      return texto;
+    };
+
+    const validar = () => {
+      const interesse = form.querySelector<HTMLInputElement>('input[name="interesse-local"]:checked');
+      const erros: [HTMLElement, string][] = [];
+      const e1 = marcar(nome, 'f-nome-erro', nome.value.trim().length < 2 ? 'Informe seu nome.' : null);
+      if (e1) erros.push([nome, e1]);
+      const e2 = marcar(tel, 'f-tel-erro', tel.value.trim() && !telefoneValido(tel.value) ? 'Confira o WhatsApp: DDD + número, 10 ou 11 dígitos.' : null);
+      if (e2) erros.push([tel, e2]);
+      const e3 = marcar(grupo, 'f-interesse-erro', interesse ? null : 'Escolha um interesse.');
+      if (e3) erros.push([form.querySelector<HTMLInputElement>('input[name="interesse-local"]')!, e3]);
+      const e4 = marcar(ok, 'f-ok-erro', ok.checked ? null : 'Para continuar, marque a concordância com a política de privacidade.');
+      if (e4) erros.push([ok, e4]);
+      return { erros, interesse: interesse?.value ?? '' };
+    };
+
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      status.textContent = '';
+      const { erros, interesse } = validar();
+      if (erros.length) {
+        resumo.textContent = erros.length === 1 ? `1 campo precisa de atenção: ${erros[0]![1]}` : `${erros.length} campos precisam de atenção.`;
+        erros[0]![0].focus();
+        return;
+      }
+      resumo.textContent = '';
+      const texto = montarMensagem({
+        nome: nome.value,
+        whatsapp: tel.value,
+        interesse,
+        mensagem: msg.value,
+        empreendimento: form.dataset.emp ?? '',
+      });
+      const url = linkWhatsApp('contato', texto);
+      const aba = window.open(url, '_blank', 'noopener');
+      if (!aba) location.href = url;
+      status.textContent = 'Abrimos o WhatsApp com a sua mensagem. Confira e envie por lá.';
+    });
+
+    // Limpa o erro do campo assim que corrigido.
+    form.addEventListener('change', () => {
+      if (!resumo.textContent) return;
+      soLimpar = true;
+      const restantes = validar().erros.length;
+      soLimpar = false;
+      if (!restantes) resumo.textContent = '';
+    });
+  }
+</script>
+
+<style>
+  .form { display: grid; gap: var(--e-4); justify-items: start; max-width: 36rem; }
+  .form__nota, .form__status { margin: 0; font-size: var(--t-pequeno); }
+  .form__resumo:empty { display: none; }
+  .form__resumo { padding: var(--e-2) var(--e-3); border-left: 2px solid var(--led); background: var(--gelo); font-weight: 500; }
+  .campo { display: grid; gap: var(--e-1); width: 100%; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .campo label, .campo legend { font-weight: 500; padding: 0; }
+  .campo input[type='text'], .campo input[type='tel'], .campo textarea {
+    width: 100%;
+    min-height: var(--toque);
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--grafite);
+    border-radius: var(--raio-controle);
+    background: #fff;
+    color: var(--navy);
+    font: inherit;
+  }
+  .campo textarea { resize: vertical; }
+  .campo input:focus-visible, .campo textarea:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+  .campo [aria-invalid='true'] { border-color: var(--navy); border-width: 2px; }
+  .campo__dica { margin: 0; font-size: var(--t-micro); }
+  .campo__erro { margin: 0; font-size: var(--t-pequeno); font-weight: 500; color: var(--navy); padding-left: var(--e-2); border-left: 2px solid var(--led); }
+  .campo__erro::before { content: '▲ '; color: var(--azul); }
+  .opcoes { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-2); margin-top: var(--e-1); }
+  .opcao { display: inline-flex; align-items: center; gap: var(--e-1); min-height: var(--toque); font-weight: 400 !important; cursor: pointer; }
+  .campo--grupo .opcao { padding: 0 var(--e-2); border: 1px solid var(--grafite); border-radius: var(--raio-controle); }
+  .campo--grupo .opcao:has(input:checked) { background: var(--navy); color: var(--gelo); border-color: var(--navy); }
+  .campo--grupo[aria-invalid='true'] .opcao { border-color: var(--navy); border-width: 2px; }
+  .opcao input { width: 1.125rem; height: 1.125rem; accent-color: var(--azul); margin: 0; flex: none; }
+  .campo--check .opcao { align-items: flex-start; }
+  .campo--check .opcao input { margin-top: 0.2rem; }
+</style>

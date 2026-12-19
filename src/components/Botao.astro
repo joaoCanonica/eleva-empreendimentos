@@ -15,6 +15,8 @@ type Props = Comum &
 const { variante = 'primario', class: cls, href, ...resto } = Astro.props as Comum & { href?: string; externo?: boolean } & Record<string, unknown>;
 const externo = (resto.externo as boolean | undefined) ?? (href ? /^https?:\/\//.test(href) : false);
 delete resto.externo;
+const tipo = (resto.type as 'button' | 'submit' | 'reset' | undefined) ?? 'button';
+delete resto.type;
 const classes = ['botao', `botao--${variante}`, cls];
 ---
 {href ? (
@@ -23,7 +25,7 @@ const classes = ['botao', `botao--${variante}`, cls];
     {externo && <span class="visualmente-oculto"> (abre em nova aba)</span>}
   </a>
 ) : (
-  <button type="button" class:list={classes} {...resto}>
+  <button type={tipo} class:list={classes} {...resto}>
     <span class="botao__texto"><slot /></span>
   </button>
 )}

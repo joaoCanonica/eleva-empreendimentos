@@ -42,8 +42,10 @@ button { font: inherit; color: inherit; }
 }
 .skip-link:focus { top: var(--e-2); }
 
-.site-footer { padding: var(--e-4) var(--margem); border-top: var(--linha); }
+.site-footer { padding: var(--e-4) var(--margem) calc(var(--e-4) + 4rem); border-top: var(--linha); }
 .site-footer .assinatura { font-size: var(--t-micro); color: var(--tinta-2); }
+.rodape-links ul { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-3); margin: 0 0 var(--e-2); padding: 0; list-style: none; }
+.rodape-links a { display: inline-flex; align-items: center; min-height: var(--toque); color: var(--tinta); font-size: var(--t-pequeno); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -11,3 +11,12 @@ export const SITE = {
   /** Regra 8: elevaempreendimentos.com.br pertence a outra empresa. Domínio PENDENTE. */
   url: undefined as string | undefined,
 } as const;
+
+/**
+ * Analytics: DESLIGADO (null). Com valor, o banner de consentimento aparece e o script só carrega após "Aceitar".
+ * "Recusar" tem o mesmo peso visual de "Aceitar" (LGPD).
+ */
+export const ANALYTICS: { nome: string; script: string } | null = null;
+
+/** Data da última revisão da política de privacidade (AAAA-MM-DD). */
+export const PRIVACIDADE_ATUALIZADA_EM = '2026-12-19';

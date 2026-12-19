@@ -1,0 +1,63 @@
+---
+/**
+ * WhatsApp flutuante, discreto (símbolo + "Consultar"). Sem JS:
+ * - aparece depois que o topo da página rola (CSS scroll-driven; sem suporte, fica sempre visível);
+ * - some enquanto a entrada da home roda (html.entrada);
+ * - não é renderizado em páginas com barra fixa própria (Base: flutuante={false}).
+ */
+import Logo from './Logo.astro';
+import { linkWhatsApp, type ContextoWhatsApp } from '../lib/whatsapp';
+
+interface Props { contexto: ContextoWhatsApp }
+const { contexto } = Astro.props;
+---
+<aside class="flutuante-area" aria-label="Atalho para o WhatsApp">
+<a class="flutuante" href={linkWhatsApp(contexto)} target="_blank" rel="noopener">
+  <Logo variante="simbolo-negativo" altura="1.125rem" alt="" />
+  <span>Consultar</span><span class="visualmente-oculto"> pelo WhatsApp (abre em nova aba)</span>
+</a>
+</aside>
+
+<style>
+  .flutuante {
+    position: fixed;
+    right: max(var(--e-2), env(safe-area-inset-right));
+    bottom: max(var(--e-2), env(safe-area-inset-bottom));
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-1);
+    min-height: var(--toque);
+    padding: 0 var(--e-2) 0 0.875rem;
+    border: 1px solid rgb(201 164 106 / 0.6);
+    border-radius: var(--raio-controle);
+    background: var(--navy);
+    color: var(--gelo);
+    font-family: var(--f-mono);
+    font-size: 0.75rem;
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgb(3 11 39 / 0.18);
+  }
+  .flutuante:hover { border-color: var(--led); }
+  .flutuante:focus-visible { outline: 2px solid var(--led); outline-offset: 3px; }
+  :global(html.entrada) .flutuante { display: none; }
+  @supports (animation-timeline: scroll()) {
+    .flutuante {
+      animation: flutuante-entra linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+    @keyframes flutuante-entra {
+      0%, 70% { opacity: 0; visibility: hidden; translate: 0 0.5rem; }
+      100% { opacity: 1; visibility: visible; translate: 0 0; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    @supports (animation-timeline: scroll()) {
+      @keyframes flutuante-entra { 0%, 99% { opacity: 0; visibility: hidden; } 100% { opacity: 1; visibility: visible; } }
+    }
+  }
+  @media print { .flutuante { display: none; } }
+</style>

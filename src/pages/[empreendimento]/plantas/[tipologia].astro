@@ -9,6 +9,7 @@ import AvisoLegal from '../../../components/AvisoLegal.astro';
 import Botao from '../../../components/Botao.astro';
 import Cota from '../../../components/Cota.astro';
 import Etiqueta from '../../../components/Etiqueta.astro';
+import BarraConsulta from '../../../components/BarraConsulta.astro';
 import { empreendimentos } from '../../../content/empreendimentos';
 import type { EmpreendimentoInput } from '../../../content/schema';
 import { tipologiasResolvidas, type TipologiaResolvida } from '../../../lib/empreendimento';
@@ -39,6 +40,7 @@ const SELO = 'Áreas aproximadas lidas da planta de divulgação — confirmar n
   titulo={`${t.nome} · Plantas · ${emp.nome} | ${SITE.nome}`}
   descricao={`${t.nome} do ${emp.nome}${publicavel(t.programa) ? `: ${t.programa.v}` : ''}. ${SITE.desambiguacao}.`}
   nav={{ contexto: `planta:${t.id}` }}
+  flutuante={false}
 >
   <div class="grade topo">
     <nav aria-label="Você está em" class="migalha mono">
@@ -119,6 +121,7 @@ const SELO = 'Áreas aproximadas lidas da planta de divulgação — confirmar n
   <div class="grade legal">
     <AvisoLegal emp={emp} variante="completo" />
   </div>
+  <BarraConsulta id={t.id} nome={t.nome} detalhe={prog} />
 </Base>
 
 <style>

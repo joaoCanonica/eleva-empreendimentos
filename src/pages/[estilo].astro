@@ -10,6 +10,7 @@ import Etiqueta from '../components/Etiqueta.astro';
 import Ficha from '../components/Ficha.astro';
 import ImagemRender from '../components/ImagemRender.astro';
 import Logo from '../components/Logo.astro';
+import BannerConsentimento from '../components/BannerConsentimento.astro';
 import { contraste, nivel } from '../lib/contraste';
 import { linkWhatsApp } from '../lib/whatsapp';
 import { essenza } from '../content/empreendimentos/essenza-residence';
@@ -233,6 +234,15 @@ const fontesOk = {
       <div class="render-demo">
         <ImagemRender arquivo="fachada/fachada-perspectiva-crepusculo.jpg" legenda="Fachada · perspectiva da rua" sizes="(min-width: 64rem) 40vw, 100vw" />
         <p class="nota">AVIF/WebP com srcset pelo astro:assets. Legenda legal sempre presente, sem opção para desligar. Alt vem do media.manifest.json. Mídia não publicável ou render fora deste componente quebra o build.</p>
+      </div>
+    </section>
+
+    <section class="grade bloco" aria-labelledby="s-consent">
+      <Cota valor="+7,5" rotulo="LGPD" />
+      <h2 id="s-consent" class="h2">Consentimento</h2>
+      <div class="render-demo">
+        <BannerConsentimento demo />
+        <p class="nota">Só aparece no site quando ANALYTICS (src/config/site.ts) for configurado. Hoje é null: o site não usa cookies nem medição. "Recusar" e "Aceitar" têm o mesmo peso.</p>
       </div>
     </section>
 

@@ -1,9 +1,12 @@
 ---
 import FaixaPendencias from '../components/FaixaPendencias.astro';
 import SiteNav from '../components/SiteNav.astro';
+import BotaoFlutuante from '../components/BotaoFlutuante.astro';
+import BannerConsentimento from '../components/BannerConsentimento.astro';
 import type { ContextoWhatsApp } from '../lib/whatsapp';
 import { SITE, PRODUCAO } from '../config/site';
 import { empresa } from '../config/empresa';
+import { publicavel } from '../config/tipos';
 import { assertSemBloqueantes } from '../lib/guard';
 import '../styles/base.css';
 import { existsSync } from 'node:fs';
@@ -21,8 +24,10 @@ interface Props {
   /** Preload da display (Gambetta) só em páginas com título display acima da dobra. */
   preloadDisplay?: boolean;
   nav?: { tom?: 'claro' | 'escuro'; sobreposta?: boolean; contexto?: ContextoWhatsApp };
+  /** WhatsApp flutuante. false em páginas com barra fixa própria (tipologia) e no /contato. */
+  flutuante?: boolean;
 }
-const { titulo, descricao, noindex = false, imagem, preloadDisplay = true, nav = {} } = Astro.props;
+const { titulo, descricao, noindex = false, imagem, preloadDisplay = true, nav = {}, flutuante = true } = Astro.props;
 // Só faz preload se o arquivo existir (pipeline scripts/fontes.py).
 const FONTE_DISPLAY = '/fonts/Gambetta-Variable.woff2';
 const temDisplay = preloadDisplay && existsSync(join(process.cwd(), 'public', FONTE_DISPLAY));
@@ -61,10 +66,20 @@ const canonical = SITE.url ? new URL(Astro.url.pathname, SITE.url).href : undefi
     </main>
     <footer class="site-footer" role="contentinfo">
       <slot name="footer" />
+      <nav class="rodape-links" aria-label="Institucional">
+        <ul role="list">
+          <li><a href="/contato">Contato</a></li>
+          <li><a href="/a-eleva">A Eleva</a></li>
+          <li><a href="/privacidade">Privacidade</a></li>
+          {publicavel(empresa.instagram) && <li><a href={empresa.instagram.v} target="_blank" rel="noopener">Instagram<span class="visualmente-oculto"> (abre em nova aba)</span></a></li>}
+        </ul>
+      </nav>
       <p class="assinatura">
         {empresa.razaoSocial.v} · CNPJ {empresa.cnpj.v} · {empresa.sede.v}
       </p>
     </footer>
+    {flutuante && <BotaoFlutuante contexto={nav.contexto ?? 'home'} />}
+    <BannerConsentimento />
     <FaixaPendencias />
   </body>
 </html>
