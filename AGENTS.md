@@ -75,6 +75,8 @@ E-mail, horário, previsão de entrega, cartório: PENDENTES.
 - QA/compliance: `scripts/compliance.mjs` varre o `dist` no fim do `pnpm build` (incorporação em toda página que cita o Essenza — com cartório em produção; render só em `<figure>` com `data-legenda-render`; palavras proibidas; preço; "≈"/"aproximad" em m²; wa.me; rosto identificável sem autorização → erro, pessoas sem rosto → aviso). O rodapé do `Base` traz o registro da incorporação (`avisoRodape`, false nas páginas com `<AvisoLegal>` no corpo). Relatório e roteiro de leitor de tela em `docs/QA.md`.
 - Performance: imagens do Manifesto ficam `display:none` sob `html.entrada` (lazy + display:none não baixa → nada disputa com o LCP); `VideoJanela` só toca após `load` (`prioridade` deixa o pôster eager quando ele é o LCP); `PlantaPavimento prioridade` nas páginas onde a planta é o LCP. Scroll-driven animation em LONGHANDS (`animation-name`… + `animation-timeline`): o minificador funde o atalho e o Chrome descarta.
 
+- Deploy (Vercel): `vercel.json` com `cleanUrls: true` é obrigatório — o build é `format: 'file'` (`/obra` → `obra.html`); sem ele toda rota além da home dá 404. Cache imutável em `/_astro` e `/fonts`, headers de segurança. `src/pages/404.astro` → `dist/404.html`. Sem `PUBLIC_ENV=production` no projeto da Vercel o deploy é o build de dev (robots bloqueia tudo, dados `aviso` visíveis).
+
 ## Comandos
 - `pnpm dev` — dev com faixa "PENDÊNCIAS (n)".
 - `pnpm build` — manifest check + astro check + grep WhatsApp + build + compliance (passa com pendências; cartório pendente é aviso fora de produção).

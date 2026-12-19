@@ -1,0 +1,29 @@
+---
+/** 404 — a Vercel serve dist/404.html em qualquer rota inexistente. */
+import Base from '../layouts/Base.astro';
+import Cota from '../components/Cota.astro';
+import Botao from '../components/Botao.astro';
+import { empreendimentos } from '../content/empreendimentos';
+
+const emp = empreendimentos[0]!;
+---
+<Base titulo="Página não encontrada" descricao="Esta página não existe no site da Eleva Empreendimentos." noindex>
+  <section class="grade nf" aria-labelledby="nf-titulo">
+    <div class="nf__texto">
+      <Cota valor="404" rotulo="Fora da planta" linha led />
+      <h1 id="nf-titulo" class="display-2">Esta página não existe.</h1>
+      <p class="secundario">O endereço pode ter mudado. Volte ao início ou siga para o {emp.nome}.</p>
+      <div class="nf__acoes">
+        <Botao href="/">Ir para o início</Botao>
+        <Botao href={`/${emp.slug}/plantas`} variante="secundario">Ver as plantas</Botao>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { min-height: 70svh; align-content: center; padding-block: var(--secao); }
+  .nf__texto { grid-column: 1 / -1; display: grid; gap: var(--e-3); justify-items: start; max-width: 40rem; }
+  .nf__acoes { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+  @media (min-width: 64rem) { .nf__texto { grid-column: 2 / span 7; } }
+</style>
