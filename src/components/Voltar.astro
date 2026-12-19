@@ -1,0 +1,53 @@
+---
+/**
+ * Botão "Voltar" no topo de toda página interna (a home não tem).
+ * Sem JS: link para a página-mãe (destinoVoltar). Com JS e vindo de outra página
+ * do próprio site: history.back(), que devolve a pessoa ao ponto onde estava.
+ */
+import { destinoVoltar } from '../lib/voltar';
+
+interface Props { caminho: string }
+const destino = destinoVoltar(Astro.props.caminho);
+---
+{destino && (
+  <div class="voltar largura">
+    <a href={destino.href} class="voltar__link" data-voltar>
+      <svg class="voltar__seta" viewBox="0 0 20 12" width="20" height="12" aria-hidden="true" focusable="false">
+        <path d="M19 6H1.5M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" stroke-width="1.25" />
+      </svg>
+      <span>Voltar</span>
+      <span class="voltar__destino mono" data-voltar-destino>{destino.rotulo}</span>
+    </a>
+  </div>
+)}
+
+<script>
+  const link = document.querySelector<HTMLAnchorElement>('[data-voltar]');
+  let veioDoSite = false;
+  try { veioDoSite = !!document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1; } catch { /* referrer inválido */ }
+  if (link && veioDoSite) {
+    link.querySelector('[data-voltar-destino]')?.remove();
+    link.setAttribute('aria-label', 'Voltar para a página anterior');
+    link.addEventListener('click', (ev) => {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
+      ev.preventDefault();
+      history.back();
+    });
+  }
+</script>
+
+<style>
+  .voltar { padding-block: var(--e-2) 0; }
+  .voltar__link {
+    display: inline-flex; align-items: center; gap: 0.75rem;
+    min-height: var(--toque); padding-inline: 0.25rem 0.75rem; margin-inline-start: -0.25rem;
+    color: var(--tinta); text-decoration: none; font-weight: 500;
+    border-block-end: 1px solid transparent;
+  }
+  .voltar__seta { flex: none; transition: transform var(--d-curta) var(--ease-arq); }
+  .voltar__destino { color: var(--tinta-2); font-size: var(--t-pequeno); letter-spacing: 0.04em; }
+  .voltar__destino::before { content: '·'; margin-inline-end: 0.75rem; }
+  .voltar__link:hover .voltar__seta, .voltar__link:focus-visible .voltar__seta { transform: translateX(-4px); }
+  .voltar__link:hover span:first-of-type { text-decoration: underline; text-underline-offset: 0.25em; text-decoration-color: var(--led); }
+  @media (prefers-reduced-motion: reduce) { .voltar__seta { transition: none; } }
+</style>
