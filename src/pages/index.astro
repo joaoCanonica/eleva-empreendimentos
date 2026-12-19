@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroEntrada from '../components/HeroEntrada.astro';
+import { essenza } from '../content/empreendimentos/essenza-residence';
+import { SITE } from '../config/site';
+import TrilhoCota, { type SecaoTrilho } from '../components/TrilhoCota.astro';
+import Manifesto from '../components/home/Manifesto.astro';
+import Fatos from '../components/home/Fatos.astro';
+import PlantasTeaser from '../components/home/PlantasTeaser.astro';
+import ObraTeaser from '../components/home/ObraTeaser.astro';
+import LocalizacaoTeaser from '../components/home/LocalizacaoTeaser.astro';
+import ElevaTeaser from '../components/home/ElevaTeaser.astro';
+import CtaFinal from '../components/home/CtaFinal.astro';
+
+/** Trilho: o térreo é o hero; cada seção sobe um nível; o CTA é a cobertura. */
+const secoes: SecaoTrilho[] = [
+  { id: 'inicio', nivel: '+0,00', rotulo: 'Início' },
+  { id: 'manifesto', nivel: 'Nív. 1', rotulo: 'Manifesto' },
+  { id: 'fatos', nivel: 'Nív. 2', rotulo: 'Fatos' },
+  { id: 'plantas', nivel: 'Nív. 3', rotulo: 'Plantas' },
+  { id: 'obra', nivel: 'Nív. 4', rotulo: 'Obra' },
+  { id: 'localizacao', nivel: 'Nív. 5', rotulo: 'Localização' },
+  { id: 'eleva', nivel: 'Nív. 6', rotulo: 'A Eleva' },
+  { id: 'contato', nivel: 'Cobertura', rotulo: 'Contato' },
+];
+---
+<Base
+  avisoRodape={false}
+  titulo={`Essenza Residence · Apartamentos em Ituporanga/SC`}
+  descricao={`Essenza Residence, Rua Canadá, 524 — Jardim América, Ituporanga/SC. Em obra. ${SITE.desambiguacao}.`}
+  nav={{ tom: 'escuro', sobreposta: true, contexto: 'home' }}
+>
+  <!-- Decide a entrada ANTES da primeira pintura. Sem JS / reduced-motion / já vista na sessão = estado final. -->
+  <script is:inline slot="head">
+    (function () {
+      try {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (sessionStorage.getItem('eleva:entrada')) return;
+        document.documentElement.classList.add('entrada');
+      } catch (e) {}
+    })();
+  </script>
+
+  <HeroEntrada emp={essenza} />
+
+  <Manifesto />
+  <Fatos emp={essenza} />
+  <PlantasTeaser emp={essenza} />
+  <ObraTeaser emp={essenza} />
+  <LocalizacaoTeaser emp={essenza} />
+  <ElevaTeaser />
+  <CtaFinal emp={essenza} />
+
+  <TrilhoCota secoes={secoes} />
+</Base>
+
+<script>
+  import '../scripts/revela';
+</script>

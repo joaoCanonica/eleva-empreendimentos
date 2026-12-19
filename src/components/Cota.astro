@@ -1,0 +1,51 @@
+---
+/**
+ * Assinatura "A Cota": símbolo de cota de nível (▽ +0,00) de desenho arquitetônico.
+ * O ▽ é SVG inline (não depende de glifo da fonte). Herda a cor (currentColor).
+ */
+interface Props {
+  valor: string;
+  rotulo?: string;
+  /** Desenha a linha de nível estendendo-se à direita do rótulo. */
+  linha?: boolean;
+  /** Linha em --led (detalhe) em vez de currentColor. */
+  led?: boolean;
+  tamanho?: 'p' | 'm' | 'g';
+  as?: 'span' | 'p' | 'div';
+  class?: string;
+}
+const { valor, rotulo, linha = false, led = false, tamanho = 'm', as: Tag = 'span', class: cls } = Astro.props;
+---
+<Tag class:list={['cota', `cota--${tamanho}`, { 'cota--linha': linha, 'cota--led': led }, cls]}>
+  <svg class="cota__simbolo" viewBox="0 0 16 13" width="16" height="13" aria-hidden="true" focusable="false">
+    <path d="M2.5 1.5h11L8 11z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="miter" />
+    <path d="M0 11.5h16" stroke="currentColor" stroke-width="1" />
+  </svg>
+  <span class="cota__valor">{valor}</span>
+  {rotulo && <><span class="cota__sep" aria-hidden="true">·</span><span class="cota__rotulo">{rotulo}</span></>}
+  {linha && <span class="cota__linha" aria-hidden="true"></span>}
+</Tag>
+
+<style>
+  .cota {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: var(--t-mono);
+    letter-spacing: var(--tracking-mono);
+    line-height: 1;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .cota--p { font-size: 0.6875rem; }
+  .cota--g { font-size: 0.9375rem; }
+  .cota__simbolo { width: 1.25em; height: auto; flex: none; transform: translateY(-0.05em); }
+  .cota--led .cota__simbolo { color: var(--led); }
+  .cota__sep { opacity: 0.6; }
+  .cota--linha { display: flex; width: 100%; }
+  .cota__linha { flex: 1; min-width: 2rem; border-top: 1px solid currentColor; opacity: 0.5; }
+  .cota--led .cota__linha { border-color: var(--led); opacity: 1; }
+</style>

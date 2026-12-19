@@ -1,0 +1,211 @@
+---
+/**
+ * EXPLORADOR NA FACHADA — os pavimentos-tipo como faixas (abas verticais) sobre a fachada master (cotasFachada).
+ * Hover/foco/toque destaca a faixa (linhas --led) e mostra o painel do andar com os cartões das tipologias.
+ * Teclado: ↑/↓ sobem/descem andar, Home/End, Enter/Espaço levam ao primeiro cartão (Enter no cartão abre a tipologia).
+ * Sem disponibilidade por unidade: não temos esse dado. Só renderiza com `pavimentos` exibível.
+ */
+import { getImage } from 'astro:assets';
+import type { EmpreendimentoInput } from '../../content/schema';
+import { tipologiasResolvidas } from '../../lib/empreendimento';
+import { imagem } from '../../lib/midia';
+import { LEGENDA_RENDER } from '../../lib/legal';
+import { publicavel } from '../../config/tipos';
+import CartaoTipologia from './CartaoTipologia.astro';
+import { lista as listaPt } from '../../lib/formato';
+import Cota from '../Cota.astro';
+
+interface Props { emp: EmpreendimentoInput }
+const { emp } = Astro.props;
+const cotas = emp.cotasFachada!;
+const nPav = emp.pavimentos.v!.tipo;
+const tipos = tipologiasResolvidas(emp);
+const marcarPav = !publicavel(emp.pavimentos);
+
+// Andar n (1..N): da laje de cima (topos[n]) à laje de baixo (topos[n-1]). Lista de cima para baixo.
+const andares = Array.from({ length: nPav }, (_, i) => nPav - i).map((n) => ({
+  n,
+  nome: `${n}º pavimento`,
+  curto: `${n}º pav.`,
+  topo: cotas.topos[n]!,
+  base: cotas.topos[n - 1]!,
+}));
+const inicial = 1;
+
+const master = imagem(cotas.imagem, { render: true });
+const retrato = imagem(cotas.imagemRetrato, { render: true });
+async function srcset(src: ImageMetadata, ws: number[], format: 'avif' | 'webp') {
+  const imgs = await Promise.all(ws.filter((w) => w <= src.width).map((width) => getImage({ src, width, format, quality: format === 'avif' ? 50 : 70 })));
+  return imgs.map((i) => `${i.src} ${i.attributes.width}w`).join(', ');
+}
+const [mAvif, mWebp, rAvif, rWebp, fallback] = await Promise.all([
+  srcset(master.src, [640, 960, 1280, 1920], 'avif'),
+  srcset(master.src, [640, 960, 1280, 1920], 'webp'),
+  srcset(retrato.src, [480, 720, 960], 'avif'),
+  srcset(retrato.src, [480, 720, 960], 'webp'),
+  getImage({ src: master.src, width: 1280, format: 'jpg', quality: 76 }),
+]);
+const SIZES_D = '(min-width: 64rem) 56vw, 100vw';
+const lista = tipos.map((t) => t.nome);
+// Não diz quantos apartamentos por andar: unidadesPorAndar ainda não é confirmado.
+const anuncio = (nome: string) => `${nome}: tipologias ${listaPt(lista)}.`;
+---
+<section class="explorador grade" aria-labelledby="explorador-titulo" data-explorador>
+  <header class="explorador__cabeca">
+    <Cota valor="+0,00" rotulo="Fachada" linha led />
+    <h2 id="explorador-titulo" class="h2">Escolha o andar</h2>
+    <p class="secundario explorador__dica">Passe o cursor, toque ou use as setas ↑ ↓ para percorrer os pavimentos.</p>
+  </header>
+
+  <figure class="fachada" style={`--x0:${21}%; --x1:${67}%`}>
+    <picture>
+      <source media="(max-width: 63.99rem)" type="image/avif" srcset={rAvif} sizes="100vw" />
+      <source media="(max-width: 63.99rem)" type="image/webp" srcset={rWebp} sizes="100vw" />
+      <source type="image/avif" srcset={mAvif} sizes={SIZES_D} />
+      <source type="image/webp" srcset={mWebp} sizes={SIZES_D} />
+      <img class="fachada__img" src={fallback.src} width={master.src.width} height={master.src.height} alt={master.item.alt} fetchpriority="high" decoding="async" />
+    </picture>
+    <div class="fachada__faixas" role="tablist" aria-orientation="vertical" aria-label="Pavimentos-tipo" data-faixas>
+      {andares.map((a) => (
+        <button
+          type="button"
+          role="tab"
+          id={`aba-pav-${a.n}`}
+          class="faixa"
+          style={`--topo:${a.topo}%; --base:${a.base}%`}
+          aria-selected={a.n === inicial ? 'true' : 'false'}
+          aria-controls="painel-andar"
+          tabindex={a.n === inicial ? 0 : -1}
+          data-andar={a.n}
+          data-nome={a.nome}
+          data-fala={anuncio(a.nome)}
+        >
+          <span class="faixa__rotulo">
+            <svg viewBox="0 0 16 13" width="11" height="9" aria-hidden="true" focusable="false"><path d="M2.5 1.5h11L8 11z" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
+            {a.curto}
+          </span>
+        </button>
+      ))}
+    </div>
+    <figcaption class="fachada__legenda" data-legenda-render>{LEGENDA_RENDER}</figcaption>
+  </figure>
+
+  <div class="painel" id="painel-andar" role="tabpanel" aria-labelledby={`aba-pav-${inicial}`} tabindex="-1" data-painel>
+    <p class="painel__andar">
+      <span class="mono painel__cota" aria-hidden="true">▽</span>
+      <span data-painel-nome>{andares.find((a) => a.n === inicial)!.nome}</span>
+      {marcarPav && <span class="painel__marca mono">a confirmar</span>}
+    </p>
+    <ul class="painel__cartoes" role="list">
+      {tipos.map((t) => <CartaoTipologia t={t} href={`/${emp.slug}/plantas/${t.id}`} />)}
+    </ul>
+    <p class="visualmente-oculto" aria-live="polite" data-anuncio-vivo></p>
+  </div>
+</section>
+
+<style>
+  .explorador { padding-block: var(--e-4) var(--secao); row-gap: var(--e-4); align-items: start; }
+  .explorador__cabeca { display: grid; gap: var(--e-2); }
+  .explorador__cabeca h2, .explorador__dica { margin: 0; }
+  .explorador__dica { font-size: var(--t-pequeno); }
+  .fachada { position: relative; margin: 0; --x0: 0%; --x1: 100%; }
+  .fachada__img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 10; object-fit: cover; }
+  .fachada__faixas { position: absolute; inset: 0 0 auto 0; aspect-ratio: 9 / 10; }
+  .faixa {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--topo);
+    height: calc(var(--base) - var(--topo));
+    padding: 0;
+    border: 0;
+    border-block: 1px solid transparent;
+    background: transparent;
+    color: var(--gelo);
+    cursor: pointer;
+    transition: background-color var(--d-curta), border-color var(--d-curta);
+  }
+  .faixa__rotulo {
+    position: absolute;
+    right: var(--e-1);
+    top: 50%;
+    translate: 0 -50%;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.35em 0.6em;
+    white-space: nowrap;
+    background: rgb(3 11 39 / 0.78);
+    font-family: var(--f-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+  }
+  .faixa__rotulo svg { color: var(--led); }
+  .faixa:hover, .faixa[aria-selected='true'] { border-color: var(--led); background: rgb(201 164 106 / 0.12); }
+  .faixa[aria-selected='true'] .faixa__rotulo { background: var(--navy); outline: 1px solid var(--led); }
+  .faixa:focus-visible { outline: 2px solid var(--gelo); outline-offset: -3px; }
+  .fachada__legenda { padding-top: var(--e-1); font-size: 0.6875rem; color: var(--tinta-2); }
+
+  .painel { display: grid; gap: var(--e-3); }
+  .painel:focus { outline: none; }
+  .painel__andar { margin: 0; display: flex; align-items: baseline; gap: var(--e-1); font-family: var(--f-display); font-size: var(--t-h2); line-height: 1; }
+  .painel__cota { color: var(--led); font-size: 0.6em; }
+  .painel__marca { font-size: var(--t-micro); text-transform: uppercase; color: var(--tinta-2); letter-spacing: var(--tracking-mono); }
+  .painel__cartoes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-2); }
+
+  @media (min-width: 64rem) {
+    .explorador__cabeca { grid-column: 1 / -1; }
+    .fachada { grid-column: 1 / span 7; }
+    .fachada__img, .fachada__faixas { aspect-ratio: 4050 / 3376; }
+    .faixa { left: var(--x0); right: calc(100% - var(--x1)); }
+    .faixa__rotulo { right: auto; left: calc(100% + var(--e-1)); }
+    .painel { grid-column: 8 / -1; position: sticky; top: calc(var(--nav-h) + var(--e-2)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .faixa { transition: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-explorador]').forEach((raiz) => {
+    const abas = [...raiz.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const painel = raiz.querySelector<HTMLElement>('[data-painel]');
+    const nome = raiz.querySelector<HTMLElement>('[data-painel-nome]');
+    const anuncio = raiz.querySelector<HTMLElement>("[data-anuncio-vivo]");
+    if (!abas.length || !painel || !nome) return;
+
+    const selecionar = (aba: HTMLButtonElement, opts: { foco?: boolean; anunciar?: boolean } = {}) => {
+      for (const a of abas) {
+        const ativo = a === aba;
+        a.setAttribute('aria-selected', String(ativo));
+        a.tabIndex = ativo ? 0 : -1;
+      }
+      painel.setAttribute('aria-labelledby', aba.id);
+      nome.textContent = aba.dataset.nome ?? '';
+      if (opts.foco) aba.focus();
+      if (opts.anunciar && anuncio) anuncio.textContent = aba.dataset.fala ?? "";
+    };
+
+    raiz.querySelector('[data-faixas]')?.addEventListener('keydown', (ev) => {
+      const e = ev as KeyboardEvent;
+      const i = abas.findIndex((a) => a === document.activeElement);
+      if (i < 0) return;
+      // A lista vai de cima (andar mais alto) para baixo: ↑ = índice anterior.
+      const alvo: Record<string, number> = { ArrowUp: i - 1, ArrowDown: i + 1, Home: 0, End: abas.length - 1 };
+      if (e.key in alvo) {
+        e.preventDefault();
+        const j = Math.min(abas.length - 1, Math.max(0, alvo[e.key]!));
+        selecionar(abas[j]!, { foco: true, anunciar: true });
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selecionar(abas[i]!);
+        painel.querySelector<HTMLAnchorElement>('a')?.focus();
+      }
+    });
+    for (const a of abas) {
+      a.addEventListener('click', () => selecionar(a, { anunciar: true }));
+      a.addEventListener('focus', () => selecionar(a));
+      a.addEventListener('pointerenter', (e) => { if ((e as PointerEvent).pointerType === 'mouse') selecionar(a); });
+    }
+  });
+</script>

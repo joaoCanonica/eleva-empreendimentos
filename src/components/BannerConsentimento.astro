@@ -1,0 +1,99 @@
+---
+/**
+ * Consentimento de cookies/analytics (LGPD). Só existe se ANALYTICS estiver configurado (hoje: null → não renderiza).
+ * "Recusar" e "Aceitar" com o mesmo peso visual. Nada carrega antes de "Aceitar".
+ * demo = vitrine estática no /_estilo (sem script, sem posição fixa).
+ */
+import { ANALYTICS } from '../config/site';
+
+interface Props { demo?: boolean }
+const { demo = false } = Astro.props;
+const ativo = demo || ANALYTICS !== null;
+---
+{ativo && (
+  <div
+    class:list={['consent', 'tom-escuro', { 'consent--demo': demo }]}
+    role="region"
+    aria-label="Consentimento de cookies"
+    data-consent={demo ? undefined : ''}
+    data-script={demo ? undefined : ANALYTICS?.script}
+    hidden={!demo}
+  >
+    <p class="consent__texto">
+      Usamos {ANALYTICS?.nome ?? 'medição de audiência'} só se você aceitar. <a href="/privacidade#cookies">Saiba mais</a>.
+    </p>
+    <div class="consent__acoes">
+      <button type="button" class="consent__botao" data-escolha="recusado">Recusar</button>
+      <button type="button" class="consent__botao" data-escolha="aceito">Aceitar</button>
+    </div>
+  </div>
+)}
+
+{ativo && !demo && (
+  <script>
+    const CHAVE = 'eleva:consentimento';
+    const el = document.querySelector<HTMLElement>('[data-consent]');
+    const carregar = () => {
+      const src = el?.dataset.script;
+      if (!src || document.querySelector(`script[src="${src}"]`)) return;
+      const s = document.createElement('script');
+      s.src = src;
+      s.defer = true;
+      document.head.append(s);
+    };
+    let escolha: string | null = null;
+    try { escolha = localStorage.getItem(CHAVE); } catch { /* sem storage: pergunta a cada visita */ }
+    if (escolha === 'aceito') carregar();
+    else if (!escolha && el) el.hidden = false;
+    el?.addEventListener('click', (ev) => {
+      const v = (ev.target as HTMLElement).closest<HTMLElement>('[data-escolha]')?.dataset.escolha;
+      if (!v) return;
+      try { localStorage.setItem(CHAVE, v); } catch { /* ignora */ }
+      el.hidden = true;
+      if (v === 'aceito') carregar();
+    });
+    // /privacidade: "Rever escolha de cookies"
+    document.querySelector('[data-consent-rever]')?.addEventListener('click', () => {
+      try { localStorage.removeItem(CHAVE); } catch { /* ignora */ }
+      if (el) el.hidden = false;
+    });
+  </script>
+)}
+
+<style>
+  .consent {
+    position: fixed;
+    inset: auto var(--e-2) var(--e-2) var(--e-2);
+    z-index: 50;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2) var(--e-3);
+    align-items: center;
+    justify-content: space-between;
+    max-width: 44rem;
+    margin-inline: auto;
+    padding: var(--e-2) var(--e-3);
+    background: var(--navy);
+    color: var(--gelo);
+    border-top: 1px solid var(--led);
+  }
+  .consent[hidden] { display: none; }
+  .consent--demo { position: static; }
+  .consent__texto { margin: 0; font-size: var(--t-pequeno); }
+  .consent__texto a { color: inherit; }
+  .consent__acoes { display: flex; gap: var(--e-1); }
+  /* Mesmo peso: mesmo tamanho, mesma borda, mesmo preenchimento. */
+  .consent__botao {
+    min-height: var(--toque);
+    min-width: 7rem;
+    padding: 0 var(--e-3);
+    border: 1px solid var(--gelo);
+    border-radius: var(--raio-controle);
+    background: transparent;
+    color: var(--gelo);
+    font: 500 0.9375rem var(--f-texto, inherit);
+    cursor: pointer;
+  }
+  .consent__botao:hover { background: var(--gelo); color: var(--navy); }
+  .consent__botao:focus-visible { outline: 2px solid var(--led); outline-offset: 2px; }
+</style>

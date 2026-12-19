@@ -1,0 +1,55 @@
+---
+/** Cartão de tipologia: nome, posição, programa, área privativa aproximada, vagas. Aviso só no dev, marcado. */
+import type { TipologiaResolvida } from '../../lib/empreendimento';
+import { exibivel, publicavel } from '../../config/tipos';
+import { PRODUCAO } from '../../config/site';
+import { ROTULO_AREA } from '../../lib/legal';
+import { area as fmtArea } from '../../lib/formato';
+
+interface Props { t: TipologiaResolvida; href: string; as?: 'li' | 'div' }
+const { t, href, as: Tag = 'li' } = Astro.props;
+const pos = exibivel(t.posicao, PRODUCAO) ? t.posicao.v : null;
+const prog = exibivel(t.programa, PRODUCAO) ? t.programa.v : null;
+const area = exibivel(t.area, PRODUCAO) ? t.area.v : null;
+const vagas = exibivel(t.vagas, PRODUCAO) ? t.vagas.v : null;
+---
+<Tag class="cartao">
+  <a class="cartao__link" href={href}>
+    <span class="cartao__nome">{t.nome}</span>
+    {pos && <span class="cartao__pos mono">{pos === 'frente' ? 'Frente' : 'Fundos'}{!publicavel(t.posicao) && ' · a confirmar'}</span>}
+  </a>
+  <dl class="cartao__dados">
+    {prog && <div><dt>Programa</dt><dd>{prog}</dd></div>}
+    {area !== null && (
+      <div class:list={{ aviso: !publicavel(t.area) }}>
+        <dt>Área</dt>
+        <dd><span class="mono medida">{fmtArea(area)}</span> <span class="cartao__rotulo">{ROTULO_AREA}</span>{!publicavel(t.area) && <span class="cartao__marca"> · a confirmar</span>}</dd>
+      </div>
+    )}
+    {vagas !== null && (
+      <div class:list={{ aviso: !publicavel(t.vagas) }}>
+        <dt>Vagas</dt>
+        <dd><span class="mono">{vagas}</span>{!publicavel(t.vagas) && <span class="cartao__marca"> · a confirmar</span>}</dd>
+      </div>
+    )}
+    {t.espelhoDe && <div><dt>Planta</dt><dd>Espelhada do {t.espelhoDe.nome}</dd></div>}
+  </dl>
+</Tag>
+
+<style>
+  .cartao { position: relative; display: grid; gap: var(--e-2); padding: var(--e-3); border: var(--linha); background: var(--fundo); }
+  .cartao:has(.cartao__link:hover), .cartao:has(.cartao__link:focus-visible) { border-color: var(--led); }
+  .cartao__link { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e-2); text-decoration: none; color: inherit; }
+  /* O cartão inteiro clica, mas só o nome é o link (leitores de tela leem curto). */
+  .cartao__link::after { content: ''; position: absolute; inset: 0; }
+  .cartao__link:focus-visible { outline: none; }
+  .cartao:has(.cartao__link:focus-visible) { outline: 2px solid var(--led); outline-offset: 2px; }
+  .cartao__nome { font-family: var(--f-display); font-size: var(--t-h3); line-height: 1; }
+  .cartao__pos { font-size: var(--t-micro); text-transform: uppercase; letter-spacing: var(--tracking-mono); color: var(--tinta-2); }
+  .cartao__dados { margin: 0; display: grid; gap: var(--e-1); }
+  .cartao__dados div { display: grid; grid-template-columns: 5.5rem 1fr; gap: var(--e-1); font-size: var(--t-pequeno); }
+  .cartao__dados dt { font-family: var(--f-mono); font-size: var(--t-micro); text-transform: uppercase; letter-spacing: var(--tracking-mono); color: var(--tinta-2); padding-top: 0.2em; }
+  .cartao__dados dd { margin: 0; }
+  .cartao__rotulo, .cartao__marca { color: var(--tinta-2); font-size: var(--t-micro); }
+  .cartao__dados .aviso { outline: 1px dashed var(--vidro); outline-offset: 2px; }
+</style>

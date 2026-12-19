@@ -1,0 +1,43 @@
+---
+/**
+ * Aviso legal reutilizável. Obrigatório em toda página que anuncia um empreendimento
+ * (Lei 4.591/64 art. 32 §3º) — com cartório.
+ * variante="curto": só o registro da incorporação.
+ * variante="completo": registro + incorporadora + renders + memorial + áreas.
+ */
+import type { Empreendimento, EmpreendimentoInput } from '../content/schema';
+import { textoIncorporacao, textoIncorporadora, LEGENDA_RENDER, CONFORME_MEMORIAL, ROTULO_AREA } from '../lib/legal';
+
+interface Props {
+  emp: Empreendimento | EmpreendimentoInput;
+  variante?: 'curto' | 'completo';
+  /** Exibe a legenda de render junto (quando a seção tem imagens ilustrativas). */
+  render?: boolean;
+  class?: string;
+}
+const { emp, variante = 'curto', render = false, class: cls } = Astro.props;
+const inc = textoIncorporacao(emp);
+---
+<div class:list={["aviso-legal", cls]} data-aviso-legal>
+  <p class:list={['inc', { pendente: inc.pendente }]} data-incorporacao>{inc.texto}</p>
+  {variante === 'completo' && (
+    <>
+      <p>{textoIncorporadora()}</p>
+      <p>{LEGENDA_RENDER}</p>
+      <p>Especificações {CONFORME_MEMORIAL}. Metragens informadas como {ROTULO_AREA}.</p>
+    </>
+  )}
+  {variante === 'curto' && render && <p>{LEGENDA_RENDER}</p>}
+</div>
+
+<style>
+  .aviso-legal {
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: inherit;
+    opacity: 0.85;
+    max-width: 72ch;
+  }
+  .aviso-legal p { margin: 0 0 0.25em; }
+  .pendente { outline: 1px dashed currentColor; outline-offset: 2px; }
+</style>

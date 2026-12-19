@@ -1,0 +1,74 @@
+@import './fontes.css';
+@import './tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: light;
+  scroll-padding-top: 5rem;
+}
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: var(--f-texto);
+  font-size: var(--t-corpo);
+  line-height: var(--lh-corpo);
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+main { flex: 1; }
+main:focus { outline: none; }
+h1, h2, h3, h4, p, figure, dl, dd, ul, ol { margin: 0; }
+img, video, svg, picture { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+button { font: inherit; color: inherit; }
+::selection { background: var(--azul); color: var(--gelo); }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+
+.skip-link {
+  position: absolute;
+  left: var(--margem);
+  top: -100%;
+  z-index: 10000;
+  padding: var(--e-1) var(--e-2);
+  background: var(--navy);
+  color: var(--gelo);
+  border-radius: var(--raio-controle);
+}
+.skip-link:focus { top: var(--e-2); }
+
+.site-footer { padding: var(--e-4) var(--margem) calc(var(--e-4) + 4rem); border-top: var(--linha); }
+.site-footer .assinatura { font-size: var(--t-micro); color: var(--tinta-2); }
+.rodape-links ul { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-3); margin: 0 0 var(--e-2); padding: 0; list-style: none; }
+.rodape-links a { display: inline-flex; align-items: center; min-height: var(--toque); color: var(--tinta); font-size: var(--t-pequeno); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Revelação por máscara horizontal (src/scripts/revela.ts) */
+.js-revela [data-revela] {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--d-longa) var(--ease-arq);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.js-revela hr[data-revela] { clip-path: none; transform: scaleX(0); transform-origin: left; transition: transform var(--d-longa) var(--ease-arq); }
+.js-revela [data-revela].revelado { clip-path: inset(0 0 0 0); }
+.js-revela hr[data-revela].revelado { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js-revela [data-revela] { clip-path: none !important; transform: none !important; transition: none !important; }
+}
+
+/* Seções abaixo da dobra: o navegador pula layout/pintura até chegarem perto (render do hero mais cedo). */
+.secao-adiada { content-visibility: auto; contain-intrinsic-size: auto 56rem; }
+.site-footer .rodape-aviso { margin-block: var(--e-2); color: var(--tinta-2); }

@@ -1,0 +1,62 @@
+---
+/**
+ * Logo oficial (vetor WAXLO em brand/). Não redesenhar, não esticar, não recolorir:
+ * o arquivo é servido como está, com proporção travada por width/height.
+ */
+import eleva from '../../brand/eleva-logo.svg?url';
+import elevaNeg from '../../brand/eleva-logo-negativo.svg?url';
+import elevaMono from '../../brand/eleva-logo-mono.svg?url';
+import horizontal from '../../brand/eleva-horizontal.svg?url';
+import horizontalNeg from '../../brand/eleva-horizontal-negativo.svg?url';
+import horizontalMono from '../../brand/eleva-horizontal-mono.svg?url';
+import simbolo from '../../brand/eleva-simbolo.svg?url';
+import simboloNeg from '../../brand/eleva-simbolo-negativo.svg?url';
+import simboloMono from '../../brand/eleva-simbolo-mono.svg?url';
+import essenza from '../../brand/essenza-assinatura.svg?url';
+import essenzaNeg from '../../brand/essenza-assinatura-negativo.svg?url';
+import essenzaDourado from '../../brand/essenza-assinatura-dourado.svg?url';
+
+const VARIANTES = {
+  cor: { src: eleva, w: 645, h: 479, alt: 'Eleva Empreendimentos' },
+  negativo: { src: elevaNeg, w: 645, h: 479, alt: 'Eleva Empreendimentos' },
+  mono: { src: elevaMono, w: 645, h: 479, alt: 'Eleva Empreendimentos' },
+  horizontal: { src: horizontal, w: 919, h: 258, alt: 'Eleva Empreendimentos' },
+  'horizontal-negativo': { src: horizontalNeg, w: 919, h: 258, alt: 'Eleva Empreendimentos' },
+  'horizontal-mono': { src: horizontalMono, w: 919, h: 258, alt: 'Eleva Empreendimentos' },
+  simbolo: { src: simbolo, w: 248, h: 248, alt: 'Eleva Empreendimentos' },
+  'simbolo-negativo': { src: simboloNeg, w: 248, h: 248, alt: 'Eleva Empreendimentos' },
+  'simbolo-mono': { src: simboloMono, w: 248, h: 248, alt: 'Eleva Empreendimentos' },
+  essenza: { src: essenza, w: 1282, h: 376, alt: 'Essenza Residence' },
+  'essenza-negativo': { src: essenzaNeg, w: 1282, h: 376, alt: 'Essenza Residence' },
+  'essenza-dourado': { src: essenzaDourado, w: 1282, h: 376, alt: 'Essenza Residence' },
+} as const;
+
+export type VarianteLogo = keyof typeof VARIANTES;
+
+interface Props {
+  variante?: VarianteLogo;
+  /** Altura em CSS (a largura acompanha a proporção). */
+  altura?: string;
+  /** "" quando o logo é decorativo ao lado do nome por extenso. */
+  alt?: string;
+  eager?: boolean;
+  class?: string;
+}
+const { variante = 'cor', altura = '2.5rem', alt, eager = false, class: cls } = Astro.props;
+const v = VARIANTES[variante];
+---
+<img
+  src={v.src}
+  width={v.w}
+  height={v.h}
+  alt={alt ?? v.alt}
+  class:list={['logo', cls]}
+  style={`--logo-h:${altura}`}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+  draggable="false"
+/>
+
+<style>
+  .logo { height: var(--logo-h); width: auto; max-width: none; flex: none; }
+</style>

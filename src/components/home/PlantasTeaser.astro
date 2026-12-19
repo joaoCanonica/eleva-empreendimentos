@@ -1,0 +1,82 @@
+---
+/** 4 · PLANTAS — teaser para /essenza-residence/plantas (âncora #plantas do hero). */
+import ImagemRender from '../ImagemRender.astro';
+import Cota from '../Cota.astro';
+import Botao from '../Botao.astro';
+import type { EmpreendimentoInput } from '../../content/schema';
+import { exibivel, publicavel } from '../../config/tipos';
+import { PRODUCAO } from '../../config/site';
+import { ROTULO_AREA } from '../../lib/legal';
+
+interface Props { emp: EmpreendimentoInput }
+const { emp } = Astro.props;
+
+type Linha = { id: string; nome: string; programa?: string; area?: string; aviso: boolean; espelho?: string };
+const porId = new Map(emp.tipologias.map((t) => [t.id, t]));
+const linhas: Linha[] = emp.tipologias.map((t) => {
+  if ('espelhoDe' in t) {
+    const base = porId.get(t.espelhoDe);
+    return { id: t.id, nome: t.nome, espelho: base?.nome, aviso: false };
+  }
+  const programa = exibivel(t.programa, PRODUCAO) ? t.programa.v ?? undefined : undefined;
+  const a = t.areaPrivativaAprox;
+  const area = exibivel(a, PRODUCAO) && a.v !== null ? `≈ ${String(a.v).replace('.', ',')} m²` : undefined;
+  return { id: t.id, nome: t.nome, programa, area, aviso: !!area && !publicavel(a) };
+});
+---
+<section id="plantas" class="plantas tom-concreto secao-adiada" aria-labelledby="plantas-titulo">
+  <div class="grade plantas__grade">
+    <div class="plantas__texto">
+      <Cota valor="Nív. 3" rotulo="Plantas" linha led />
+      <h2 id="plantas-titulo" class="display-2" data-revela>Plantas</h2>
+      <ul class="plantas__lista" role="list">
+        {linhas.map((l, i) => (
+          <li class="tipo" data-revela style={`--i:${i}`}>
+            <span class="tipo__nome mono">{l.nome}</span>
+            <span class="tipo__programa">
+              {l.espelho ? `Espelhada do ${l.espelho}` : l.programa}
+            </span>
+            {l.area && (
+              <span class:list={['tipo__area mono medida', { 'tipo__area--aviso': l.aviso }]}>
+                {l.area}<span class="tipo__rotulo"> · {ROTULO_AREA}</span>
+                {l.aviso && <span class="tipo__marca"> · a confirmar</span>}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      <Botao href="/essenza-residence/plantas" variante="secundario">Explorar as plantas</Botao>
+    </div>
+    <div class="plantas__imagem" data-revela>
+      <ImagemRender
+        arquivo="plantas/pavimento-tipo-v2-principal.jpg"
+        widths={[480, 720, 960, 1280]}
+        sizes="(min-width: 64rem) 50vw, 100vw"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .plantas { padding-block: var(--secao); }
+  .plantas__grade { row-gap: var(--e-6); align-items: center; }
+  .plantas__texto { display: grid; gap: var(--e-4); justify-items: start; }
+  .plantas__texto h2 { margin: 0; }
+  .plantas__lista { list-style: none; margin: 0; padding: 0; width: 100%; }
+  .tipo {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    column-gap: var(--e-2);
+    row-gap: var(--e-1);
+    padding-block: var(--e-2);
+    border-top: var(--linha);
+  }
+  .tipo:last-child { border-bottom: var(--linha); }
+  .tipo__nome { font-size: var(--t-mono); text-transform: uppercase; letter-spacing: var(--tracking-mono); padding-top: 0.2em; }
+  .tipo__area { grid-column: 2; font-size: var(--t-micro); color: var(--tinta-2); }
+  .tipo__area--aviso { outline: 1px dashed currentColor; outline-offset: 2px; }
+  @media (min-width: 64rem) {
+    .plantas__texto { grid-column: 1 / span 5; }
+    .plantas__imagem { grid-column: 7 / -1; }
+  }
+</style>

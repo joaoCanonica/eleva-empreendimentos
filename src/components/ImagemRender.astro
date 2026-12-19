@@ -1,0 +1,76 @@
+---
+/**
+ * Imagem de render/decorado. SEMPRE com a legenda legal (regra 3), sem prop para desligar.
+ * AVIF/WebP + srcset via astro:assets. Alt vem do manifest (pode ser sobrescrito).
+ */
+import { Picture } from 'astro:assets';
+import { imagem } from '../lib/midia';
+import { LEGENDA_RENDER } from '../lib/legal';
+
+interface Props {
+  /** Caminho relativo a src/assets/media/ (ex.: "fachada/fachada-perspectiva-crepusculo.jpg") */
+  arquivo: string;
+  alt?: string;
+  /** Legenda descritiva opcional, antes do aviso legal. */
+  legenda?: string;
+  widths?: number[];
+  /** Qualidade de compressão (padrão do Astro se omitido). */
+  quality?: number;
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  /** A legenda legal pode ficar visualmente compacta (ex.: sobre o hero), mas nunca some. */
+  legendaCompacta?: boolean;
+  class?: string;
+}
+const {
+  arquivo,
+  alt,
+  legenda,
+  widths = [480, 720, 960, 1280, 1600],
+  quality,
+  sizes = '(min-width: 64rem) 50vw, 100vw',
+  loading = 'lazy',
+  fetchpriority,
+  legendaCompacta = false,
+  class: cls,
+} = Astro.props;
+const { src, item } = imagem(arquivo, { render: true });
+const ws = widths.filter((w) => w <= src.width);
+if (!ws.length) ws.push(src.width);
+---
+<figure class:list={['render', cls]} data-render>
+  <Picture
+    src={src}
+    alt={alt ?? item.alt}
+    formats={['avif', 'webp']}
+    widths={ws}
+    {...(quality ? { quality } : {})}
+    sizes={sizes}
+    loading={loading}
+    decoding={loading === 'eager' ? 'sync' : 'async'}
+    fetchpriority={fetchpriority}
+    class="render__img"
+  />
+  <figcaption class:list={['render__legenda', { 'render__legenda--compacta': legendaCompacta }]}>
+    {legenda && <span class="render__descricao">{legenda}</span>}
+    <span class="render__aviso" data-legenda-render>{LEGENDA_RENDER}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .render { margin: 0; }
+  .render :global(.render__img) { width: 100%; height: auto; }
+  .render__legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em var(--e-2);
+    justify-content: space-between;
+    padding-top: var(--e-1);
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--tinta-2);
+  }
+  .render__descricao { color: var(--tinta); }
+  .render__legenda--compacta { font-size: 0.6875rem; }
+</style>

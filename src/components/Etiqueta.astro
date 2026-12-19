@@ -1,0 +1,25 @@
+---
+interface Props { tom?: 'linha' | 'cheio' | 'led'; class?: string }
+const { tom = 'linha', class: cls } = Astro.props;
+---
+<span class:list={['etiqueta', `etiqueta--${tom}`, cls]}><slot /></span>
+
+<style>
+  .etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.4em 0.7em 0.35em;
+    border: 1px solid currentColor;
+    border-radius: var(--raio-controle);
+    font-family: var(--f-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-mono);
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .etiqueta--cheio { background: var(--tinta); color: var(--fundo); border-color: var(--tinta); }
+  .etiqueta--led { border-color: var(--led); }
+</style>

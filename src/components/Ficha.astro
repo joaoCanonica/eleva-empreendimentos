@@ -1,0 +1,63 @@
+---
+/**
+ * Par chave/valor de ficha técnica. Usar dentro de <dl class="fichas">.
+ * Regra 1: 'confirmado' publica; 'aviso' aparece marcado "a confirmar" só fora de produção;
+ * 'opcional' publica se tiver valor; 'bloqueante' nunca renderiza (e trava o build de produção).
+ */
+import type { Status } from '../config/tipos';
+import { PRODUCAO } from '../config/site';
+
+interface Props {
+  chave: string;
+  valor?: string | number | null;
+  status: Status;
+}
+const { chave, valor, status } = Astro.props;
+const temSlot = Astro.slots.has('default');
+const temValor = temSlot || (valor !== null && valor !== undefined && valor !== '');
+const mostrar =
+  temValor && (status === 'confirmado' || status === 'opcional' || (status === 'aviso' && !PRODUCAO));
+const marcar = status === 'aviso';
+---
+{mostrar && (
+  <div class:list={['ficha', { 'ficha--aviso': marcar }]} data-status={status}>
+    <dt class="ficha__chave">{chave}</dt>
+    <dd class="ficha__valor">
+      {temSlot ? <slot /> : valor}
+      {marcar && <span class="ficha__marca">a confirmar</span>}
+    </dd>
+  </div>
+)}
+
+<style>
+  .ficha {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) 2fr;
+    gap: var(--e-2);
+    padding: var(--e-2) 0;
+    border-top: var(--linha);
+    align-items: baseline;
+  }
+  .ficha__chave {
+    font-family: var(--f-mono);
+    font-size: var(--t-mono);
+    font-weight: 500;
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--tinta-2);
+  }
+  .ficha__valor { font-size: var(--t-corpo); }
+  .ficha__marca {
+    margin-left: var(--e-1);
+    padding: 0.15em 0.45em;
+    border: 1px dashed currentColor;
+    font-family: var(--f-mono);
+    font-size: 0.6875rem;
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  @media (max-width: 40rem) {
+    .ficha { grid-template-columns: 1fr; gap: var(--e-1); }
+  }
+</style>

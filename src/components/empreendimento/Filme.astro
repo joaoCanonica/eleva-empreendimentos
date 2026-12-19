@@ -1,0 +1,87 @@
+---
+/**
+ * Botão "Assistir ao filme (duração)" + <dialog> com o vídeo (preload=none). A duração vem do config (medida no arquivo).
+ * Sem JS o botão vira link direto para o MP4.
+ */
+import { getImage } from 'astro:assets';
+import Botao from '../Botao.astro';
+import { urlPublica, imagem } from '../../lib/midia';
+import { LEGENDA_RENDER } from '../../lib/legal';
+import { duracao } from '../../lib/formato';
+
+interface Props { video: string; poster: string; titulo: string; duracaoSegundos?: number }
+const { video, poster, titulo, duracaoSegundos } = Astro.props;
+const v = urlPublica(video);
+const p = imagem(poster, { render: true });
+// Pôster só é atribuído ao abrir (não baixa na carga da página).
+const pst = await getImage({ src: p.src, width: 720, format: 'webp', quality: 70 });
+
+const rotuloDuracao = duracaoSegundos ? duracao(duracaoSegundos) : null;
+---
+<div class="filme" data-filme>
+  <Botao href={v.url} variante="secundario" externo={false} data-filme-abrir>
+    Assistir ao filme{rotuloDuracao ? ` (${rotuloDuracao})` : ''}
+  </Botao>
+  <dialog class="filme__dialogo" aria-label={titulo} data-filme-dialogo>
+    <div class="filme__barra">
+      <p class="mono filme__titulo">{titulo}</p>
+      <button type="button" class="filme__fechar" data-filme-fechar>Fechar</button>
+    </div>
+    <video controls playsinline preload="none" width="720" height="1280" data-poster={pst.src} data-filme-video>
+      <source src={v.url} type="video/mp4" />
+    </video>
+    <p class="filme__legenda">{LEGENDA_RENDER}</p>
+  </dialog>
+</div>
+
+<style>
+  .filme__dialogo {
+    width: min(92vw, 30rem);
+    max-height: 94svh;
+    padding: var(--e-2);
+    border: 0;
+    border-top: var(--linha-led);
+    background: var(--navy);
+    color: var(--gelo);
+  }
+  .filme__dialogo::backdrop { background: rgb(3 11 39 / 0.86); }
+  .filme__barra { display: flex; justify-content: space-between; align-items: center; gap: var(--e-2); margin-bottom: var(--e-1); }
+  .filme__titulo { margin: 0; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: var(--tracking-mono); }
+  .filme__fechar {
+    min-height: var(--toque);
+    padding: 0 var(--e-2);
+    border: 1px solid rgb(244 243 240 / 0.5);
+    border-radius: var(--raio-controle);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .filme__dialogo video { display: block; width: 100%; height: auto; max-height: calc(94svh - 8rem); background: #000; }
+  .filme__legenda { margin: var(--e-1) 0 0; font-size: 0.6875rem; color: #b9bccb; }
+  @media (prefers-reduced-motion: no-preference) {
+    .filme__dialogo[open] { animation: filme-abre var(--d-media) var(--ease-arq); }
+    @keyframes filme-abre { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-filme]').forEach((raiz) => {
+    const abrir = raiz.querySelector<HTMLAnchorElement>('[data-filme-abrir]');
+    const dlg = raiz.querySelector<HTMLDialogElement>('[data-filme-dialogo]');
+    const video = raiz.querySelector<HTMLVideoElement>('[data-filme-video]');
+    const fechar = raiz.querySelector<HTMLButtonElement>('[data-filme-fechar]');
+    if (!abrir || !dlg || !video || typeof dlg.showModal !== 'function') return;
+    abrir.setAttribute('role', 'button');
+    abrir.setAttribute('aria-haspopup', 'dialog');
+    abrir.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (!video.poster && video.dataset.poster) video.poster = video.dataset.poster;
+      dlg.showModal();
+      video.focus();
+    });
+    fechar?.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => { video.pause(); abrir.focus(); });
+  });
+</script>

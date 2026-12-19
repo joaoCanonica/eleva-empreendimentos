@@ -1,0 +1,35 @@
+---
+/** 8 · CTA FINAL — navy com linha --led. Sem promessa de prazo, visita ou condição. */
+import Botao from '../Botao.astro';
+import Cota from '../Cota.astro';
+import AvisoLegal from '../AvisoLegal.astro';
+import type { EmpreendimentoInput } from '../../content/schema';
+import { linkWhatsApp } from '../../lib/whatsapp';
+import { empresa } from '../../config/empresa';
+
+interface Props { emp: EmpreendimentoInput }
+const { emp } = Astro.props;
+---
+<section id="contato" class="cta tom-escuro secao-adiada" aria-labelledby="cta-titulo">
+  <div class="grade cta__grade">
+    <hr class="linha-led cta__linha" data-revela />
+    <Cota valor="Cobertura" linha led />
+    <h2 id="cta-titulo" class="display-1 cta__titulo" data-revela>Converse com a Eleva.</h2>
+    <p class="lead secundario cta__sub" data-revela style="--i:1">Disponibilidade, plantas e andamento da obra, pelo WhatsApp.</p>
+    <div class="cta__acoes" data-revela style="--i:2">
+      <Botao href={linkWhatsApp('contato')} externo>Conversar no WhatsApp</Botao>
+      <Botao href={empresa.instagram.v} variante="texto" externo>Instagram @elevaempreendimentos</Botao>
+    </div>
+    <AvisoLegal emp={emp} variante="completo" class="cta__aviso" />
+  </div>
+</section>
+
+<style>
+  .cta { padding-block: var(--secao) var(--e-8); }
+  .cta__grade { row-gap: var(--e-4); }
+  .cta__linha { margin-bottom: var(--e-4); }
+  .cta__titulo, .cta__sub { margin: 0; }
+  .cta__titulo { max-width: 12ch; }
+  .cta__acoes { display: flex; flex-wrap: wrap; gap: var(--e-2); align-items: center; }
+  .cta__grade :global(.cta__aviso) { margin-top: var(--e-6); color: var(--tinta-2); }
+</style>

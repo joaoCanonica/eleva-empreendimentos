@@ -1,0 +1,161 @@
+---
+/**
+ * Navegação: logo · O Essenza · Plantas · Obra · Localização · A Eleva · [Consultar].
+ * Mobile: menu de tela cheia sobre --navy com a Popover API (sem JS; Esc e foco nativos).
+ */
+import Logo from './Logo.astro';
+import { NAV } from '../config/navegacao';
+import { linkWhatsApp, type ContextoWhatsApp } from '../lib/whatsapp';
+
+interface Props {
+  tom?: 'claro' | 'escuro';
+  /** Sobreposta ao conteúdo (hero), sem fundo próprio. */
+  sobreposta?: boolean;
+  contexto?: ContextoWhatsApp;
+}
+const { tom = 'claro', sobreposta = false, contexto = 'home' } = Astro.props;
+const atual = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const ativo = (href: string) => atual === href || (href !== '/' && atual.startsWith(`${href}/`) && href !== '/essenza-residence');
+const wa = linkWhatsApp(contexto);
+---
+<div class:list={['nav', { 'tom-escuro': tom === 'escuro', 'nav--sobreposta': sobreposta }]} data-nav>
+  <div class="nav__barra">
+    <a href="/" class="nav__marca" aria-label="Eleva Empreendimentos — início" data-nav-logo>
+      <Logo variante={tom === 'escuro' ? 'horizontal-negativo' : 'horizontal'} altura="2.25rem" alt="" eager />
+    </a>
+    <nav class="nav__links" aria-label="Principal">
+      <ul role="list">
+        {NAV.map((l) => (
+          <li><a href={l.href} aria-current={ativo(l.href) ? 'page' : undefined}>{l.rotulo}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="nav__consultar" href={wa} target="_blank" rel="noopener">
+      Consultar<span class="visualmente-oculto"> pelo WhatsApp (abre em nova aba)</span>
+    </a>
+    <button class="nav__abrir" type="button" popovertarget="menu-tela" aria-label="Abrir menu">
+      <span aria-hidden="true"></span><span aria-hidden="true"></span>
+    </button>
+  </div>
+  <span class="nav__fio" aria-hidden="true"></span>
+</div>
+
+<div id="menu-tela" popover class="menu-tela tom-escuro">
+  <div class="menu-tela__topo">
+    <Logo variante="horizontal-negativo" altura="2.25rem" alt="Eleva Empreendimentos" />
+    <button type="button" popovertarget="menu-tela" popovertargetaction="hide" class="menu-tela__fechar">Fechar</button>
+  </div>
+  <nav aria-label="Principal (menu)">
+    <ol role="list">
+      {NAV.map((l, i) => (
+        <li>
+          <a href={l.href} aria-current={ativo(l.href) ? 'page' : undefined}>
+            <span class="mono" aria-hidden="true">{`${i + 1}`.padStart(2, '0')}</span>{l.rotulo}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+  <a class="menu-tela__consultar botao-led" href={wa} target="_blank" rel="noopener">
+    Consultar pelo WhatsApp<span class="visualmente-oculto"> (abre em nova aba)</span>
+  </a>
+</div>
+
+<style>
+  .nav { position: relative; z-index: 20; color: var(--tinta); }
+  .nav--sobreposta { position: absolute; inset: 0 0 auto 0; }
+  .nav:not(.nav--sobreposta) { background: var(--fundo); }
+  .nav__barra {
+    display: flex;
+    align-items: center;
+    gap: var(--e-4);
+    height: var(--nav-h);
+    padding-inline: var(--margem);
+  }
+  .nav__marca { display: flex; align-items: center; margin-right: auto; min-height: var(--toque); }
+  .nav__links ul { display: flex; gap: clamp(var(--e-2), 2vw, var(--e-4)); list-style: none; padding: 0; }
+  .nav__links a, .nav__consultar {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--toque);
+    font-size: var(--t-pequeno);
+    text-decoration: none;
+    position: relative;
+  }
+  .nav__links a::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: 0.75rem;
+    height: 1px;
+    background: var(--led);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--d-media) var(--ease-arq);
+  }
+  .nav__links a:hover::after, .nav__links a[aria-current='page']::after { transform: scaleX(1); }
+  .nav__consultar {
+    padding: 0 var(--e-2);
+    min-height: 2.5rem;
+    border: 1px solid currentColor;
+    border-radius: var(--raio-controle);
+    font-weight: 500;
+  }
+  .nav__consultar:hover { background: var(--tinta); color: var(--fundo); }
+  .nav__fio { display: block; height: 1px; background: var(--linha-cor); }
+
+  .nav__abrir {
+    display: none;
+    width: var(--toque); height: var(--toque);
+    margin-right: calc(var(--e-1) * -1);
+    background: none; border: 0; cursor: pointer;
+    flex-direction: column; justify-content: center; align-items: center; gap: 7px;
+  }
+  .nav__abrir span { display: block; width: 24px; height: 1px; background: currentColor; }
+  .nav__abrir span:last-child { width: 16px; margin-left: 8px; }
+
+  @media (max-width: 63.99rem) {
+    .nav__links, .nav__consultar { display: none; }
+    .nav__abrir { display: flex; }
+  }
+
+  .menu-tela {
+    position: fixed;
+    inset: 0;
+    width: 100%; height: 100%;
+    max-width: none; max-height: none;
+    margin: 0; padding: 0 var(--margem) var(--e-6);
+    border: 0;
+    display: none;
+    flex-direction: column;
+    gap: var(--e-6);
+    overflow-y: auto;
+  }
+  .menu-tela:popover-open { display: flex; }
+  .menu-tela::backdrop { background: var(--navy); }
+  .menu-tela__topo { display: flex; align-items: center; justify-content: space-between; height: var(--nav-h); border-bottom: var(--linha); }
+  .menu-tela__fechar {
+    min-height: var(--toque); padding: 0 var(--e-1); background: none; border: 0; cursor: pointer;
+    font-family: var(--f-mono); font-size: var(--t-mono); letter-spacing: var(--tracking-mono); text-transform: uppercase;
+  }
+  .menu-tela ol { list-style: none; padding: 0; display: grid; }
+  .menu-tela li { border-bottom: var(--linha); }
+  .menu-tela li a {
+    display: flex; align-items: baseline; gap: var(--e-2);
+    padding: var(--e-2) 0;
+    font-family: var(--f-display); font-size: clamp(2rem, 9vw, 3rem); line-height: 1.1;
+    text-decoration: none;
+  }
+  .menu-tela li a .mono { color: var(--led); font-size: 0.75rem; }
+  .menu-tela li a[aria-current='page'] { color: var(--led); }
+  .botao-led {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--toque); padding: 0 var(--e-3);
+    background: var(--led); color: var(--navy);
+    border-radius: var(--raio-controle);
+    font-weight: 500; text-decoration: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-tela:popover-open { animation: menu-entra var(--d-media) var(--ease-arq); }
+    @keyframes menu-entra { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  }
+</style>

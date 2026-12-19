@@ -1,0 +1,31 @@
+---
+/**
+ * SÓCIOS — pronto e DESLIGADO: empresa.socios é 'opcional' sem valor até haver autorização.
+ * Só nome e papel. Sem foto: rosto real exige autorizacao: true no manifest (regra 7).
+ */
+import { empresa as emp, type Empresa } from '../../config/empresa';
+
+// Tipo amplo: o config é 'as const' (v: null vira never).
+const empresa: Empresa = emp;
+import { publicavel } from '../../config/tipos';
+
+const socios = publicavel(empresa.socios) ? empresa.socios.v : null;
+---
+{socios && socios.length > 0 && (
+  <section class="socios" aria-labelledby="socios-titulo">
+    <h2 id="socios-titulo" class="h3">Quem está à frente</h2>
+    <ul role="list" class="socios__lista">
+      {socios.map((s) => (
+        <li><span class="socios__nome">{s.nome}</span><span class="mono secundario">{s.papel}</span></li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .socios { display: grid; gap: var(--e-3); }
+  .socios h2 { margin: 0; }
+  .socios__lista { margin: 0; padding: 0; list-style: none; border-top: var(--linha); }
+  .socios__lista li { display: flex; justify-content: space-between; gap: var(--e-2); padding-block: var(--e-2); border-bottom: var(--linha); }
+  .socios__lista .mono { font-size: var(--t-micro); }
+</style>

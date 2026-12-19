@@ -1,0 +1,30 @@
+{
+  "name": "eleva-empreendimentos",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20.3"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "manifest": "node scripts/manifest.mjs",
+    "check": "astro check && node scripts/check-whatsapp.mjs",
+    "build": "node scripts/manifest.mjs --check && astro check && node scripts/check-whatsapp.mjs && astro build && node scripts/compliance.mjs",
+    "build:prod": "PUBLIC_ENV=production pnpm build",
+    "preview": "astro preview",
+    "seo:check": "node scripts/valida-ld.mjs",
+    "compliance": "node scripts/compliance.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@adobe/structured-data-validator": "^1.7.1",
+    "@astrojs/check": "^0.9.12",
+    "@marbec/web-auto-extractor": "^2.2.1",
+    "typescript": "^6.0.3"
+  }
+}

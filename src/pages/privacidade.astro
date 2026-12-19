@@ -1,0 +1,120 @@
+---
+/**
+ * /privacidade — política simples (LGPD). Descreve o que o site faz HOJE:
+ * sem backend, sem cadastro, sem cookies, sem analytics (ANALYTICS = null).
+ * Se ANALYTICS for ligado, a seção de cookies e o banner passam a valer.
+ */
+import Base from '../layouts/Base.astro';
+import Cota from '../components/Cota.astro';
+import Botao from '../components/Botao.astro';
+import { empresa, type Empresa } from '../config/empresa';
+import { publicavel } from '../config/tipos';
+import { SITE, ANALYTICS, PRIVACIDADE_ATUALIZADA_EM } from '../config/site';
+import { linkWhatsApp } from '../lib/whatsapp';
+import { dataLonga } from '../lib/datas';
+
+const encarregado: Empresa['encarregado'] = empresa.encarregado; // tipo amplo (config é 'as const')
+const enc = publicavel(encarregado) ? encarregado.v : null;
+---
+<Base
+  titulo={`Política de privacidade`}
+  migalhas={[{ nome: 'Política de privacidade', caminho: '/privacidade' }]}
+  descricao={`Como a ${empresa.nomeFantasia.v} trata dados pessoais neste site (LGPD). ${SITE.desambiguacao}.`}
+  nav={{ contexto: 'contato' }}
+>
+  <article class="grade pol" aria-labelledby="pol-titulo">
+    <header class="pol__cabeca">
+      <Cota valor="+0,00" rotulo="Privacidade" linha led />
+      <h1 id="pol-titulo" class="display-2">Política de privacidade</h1>
+      <p class="mono secundario pol__data">Atualizada em <time datetime={PRIVACIDADE_ATUALIZADA_EM}>{dataLonga(PRIVACIDADE_ATUALIZADA_EM)}</time></p>
+    </header>
+
+    <div class="pol__corpo">
+      <section aria-labelledby="p-controlador">
+        <h2 id="p-controlador" class="h3">Quem é o controlador</h2>
+        <p>
+          {empresa.razaoSocial.v}{publicavel(empresa.cnpj) && <>, CNPJ <span class="mono">{empresa.cnpj.v}</span></>}{publicavel(empresa.sede) && <>, com sede em {empresa.sede.v}</>}.
+        </p>
+      </section>
+
+      <section aria-labelledby="p-dados">
+        <h2 id="p-dados" class="h3">Quais dados e para quê</h2>
+        <p>O site não tem cadastro, login nem formulário que envie dados a um servidor.</p>
+        <p>
+          O <a href="/contato">formulário de contato</a> monta, no seu próprio navegador, uma mensagem com o que você
+          preencher: nome, WhatsApp (opcional), interesse e mensagem. Ao tocar em “Abrir no WhatsApp”, o texto abre no
+          seu WhatsApp e só chega à Eleva se você enviar.
+        </p>
+        <p>
+          Esses dados são usados para responder ao seu contato e falar sobre o empreendimento de interesse. Base legal:
+          consentimento (LGPD, art. 7º, I), dado ao marcar a caixa de concordância, que nunca vem marcada.
+        </p>
+        <p>
+          A conversa acontece no WhatsApp, serviço da Meta, que tem política de privacidade própria.
+        </p>
+      </section>
+
+      <section aria-labelledby="p-armazenamento">
+        <h2 id="p-armazenamento" class="h3">O que o site guarda</h2>
+        <p>
+          Nenhum dado pessoal. No seu navegador fica só um marcador técnico, sem identificação, de que a animação de
+          abertura já foi vista nesta aba (<span class="mono">sessionStorage</span>). Ele é apagado ao fechar a aba.
+        </p>
+        <p>
+          Como todo site, o serviço de hospedagem pode registrar dados técnicos de acesso, como endereço IP e navegador,
+          para segurança e funcionamento.
+        </p>
+      </section>
+
+      <section id="cookies" aria-labelledby="p-cookies">
+        <h2 id="p-cookies" class="h3">Cookies e medição de audiência</h2>
+        {ANALYTICS ? (
+          <>
+            <p>
+              Usamos {ANALYTICS.nome} só depois que você aceita no aviso de cookies. “Recusar” e “Aceitar” têm o mesmo
+              peso, e recusar não muda nada na navegação.
+            </p>
+            <Botao variante="secundario" data-consent-rever>Rever escolha de cookies</Botao>
+          </>
+        ) : (
+          <p>
+            Hoje o site não usa cookies nem ferramentas de medição de audiência. Se isso mudar, nada será ativado antes
+            do seu consentimento, com as opções “Aceitar” e “Recusar” no mesmo peso.
+          </p>
+        )}
+      </section>
+
+      <section aria-labelledby="p-direitos">
+        <h2 id="p-direitos" class="h3">Seus direitos</h2>
+        <p>Pela LGPD (art. 18), você pode pedir à Eleva, a qualquer momento:</p>
+        <ul>
+          <li>confirmação de que há tratamento dos seus dados e acesso a eles;</li>
+          <li>correção de dados incompletos, inexatos ou desatualizados;</li>
+          <li>anonimização, bloqueio ou eliminação de dados desnecessários;</li>
+          <li>eliminação dos dados tratados com base no consentimento e revogação desse consentimento;</li>
+          <li>informação sobre com quem os dados foram compartilhados.</li>
+        </ul>
+        <p>
+          {enc ? <>Encarregado pelo tratamento de dados: {enc.nome} ({enc.contato}).</> : <>Para exercer esses direitos, fale com a Eleva pelo WhatsApp.</>}
+          {' '}Você também pode recorrer à Autoridade Nacional de Proteção de Dados (ANPD).
+        </p>
+        <Botao href={linkWhatsApp('contato', 'Olá! Gostaria de tratar de um assunto de privacidade (LGPD).')} externo>Falar sobre privacidade</Botao>
+      </section>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .pol { padding-block: var(--e-6) var(--secao); row-gap: var(--e-5); align-items: start; }
+  .pol__cabeca { display: grid; gap: var(--e-2); justify-items: start; }
+  .pol__cabeca h1, .pol__data { margin: 0; }
+  .pol__data { font-size: var(--t-micro); }
+  .pol__corpo { display: grid; gap: var(--e-5); max-width: 42rem; }
+  .pol__corpo section { display: grid; gap: var(--e-2); justify-items: start; }
+  .pol__corpo h2, .pol__corpo p { margin: 0; }
+  .pol__corpo ul { margin: 0; padding-left: 1.25rem; display: grid; gap: var(--e-1); }
+  @media (min-width: 64rem) {
+    .pol__cabeca { grid-column: 1 / span 4; position: sticky; top: calc(var(--nav-h) + var(--e-3)); }
+    .pol__corpo { grid-column: 6 / span 6; }
+  }
+</style>
