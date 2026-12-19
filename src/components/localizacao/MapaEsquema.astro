@@ -1,0 +1,75 @@
+---
+/**
+ * MAPA SEM SCRIPT — esquema em SVG desenhado no build: pino + cota, sem ruas.
+ * Não desenhamos ruas nem distâncias: geo ainda é 'aviso' e a geometria do bairro não está no config.
+ * A localização exata fica com o Google Maps (link de busca pelo endereço, sem iframe).
+ */
+import Botao from '../Botao.astro';
+import { linkMapa } from '../../lib/mapa';
+
+interface Props { endereco: string; bairro: string; cidade: string }
+const { endereco, bairro, cidade } = Astro.props;
+const [rua] = endereco.split(' — ');
+const href = linkMapa(endereco);
+---
+<figure class="mapa" aria-labelledby="mapa-legenda">
+  <div class="mapa__quadro">
+    <svg viewBox="0 0 400 260" role="img" aria-labelledby="mapa-titulo" preserveAspectRatio="xMidYMid slice">
+      <title id="mapa-titulo">Esquema sem escala: pino em {rua}, {bairro}, {cidade}.</title>
+      <defs>
+        <pattern id="mapa-grade" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M20 0H0V20" fill="none" class="mapa__grade" />
+        </pattern>
+      </defs>
+      <rect width="400" height="260" fill="url(#mapa-grade)" />
+      <!-- eixos de locação (desenho técnico), não ruas -->
+      <line x1="0" y1="130" x2="400" y2="130" class="mapa__eixo" />
+      <line x1="200" y1="0" x2="200" y2="260" class="mapa__eixo" />
+      <!-- norte -->
+      <g class="mapa__norte" transform="translate(360 40)">
+        <path d="M0 -16 L6 6 L0 2 L-6 6 Z" />
+        <text y="22" text-anchor="middle">N</text>
+      </g>
+      <!-- pino: triângulo de cota invertido sobre o ponto -->
+      <g transform="translate(200 130)">
+        <circle r="18" class="mapa__halo" />
+        <path d="M-9 -24 H9 L0 -9 Z" class="mapa__cota" />
+        <line x1="-16" y1="-9" x2="16" y2="-9" class="mapa__cota-linha" />
+        <circle r="3.5" class="mapa__ponto" />
+      </g>
+    </svg>
+    <p class="mapa__rotulo mono" aria-hidden="true">+0,00 · {rua}</p>
+  </div>
+  <figcaption id="mapa-legenda" class="mapa__legenda">
+    <span class="mono secundario">Esquema sem escala. A localização exata está no Google Maps.</span>
+    <Botao href={href} variante="secundario" externo>Abrir no Google Maps</Botao>
+  </figcaption>
+</figure>
+
+<style>
+  .mapa { margin: 0; display: grid; gap: var(--e-3); }
+  .mapa__quadro { position: relative; aspect-ratio: 400 / 260; background: var(--gelo); border: var(--linha); overflow: hidden; }
+  .mapa svg { display: block; width: 100%; height: 100%; }
+  .mapa__grade { stroke: var(--concreto); stroke-width: 1; }
+  .mapa__eixo { stroke: var(--vidro); stroke-width: 1; stroke-dasharray: 8 4 2 4; vector-effect: non-scaling-stroke; }
+  .mapa__norte path { fill: var(--navy); }
+  .mapa__norte text { font: 500 11px var(--f-mono); fill: var(--navy); }
+  .mapa__halo { fill: none; stroke: var(--led); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .mapa__cota { fill: var(--azul); }
+  .mapa__cota-linha { stroke: var(--navy); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .mapa__ponto { fill: var(--navy); }
+  .mapa__rotulo {
+    position: absolute;
+    left: 50%;
+    top: calc(50% + 1.75rem);
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+    background: var(--gelo);
+    color: var(--navy);
+    font-size: var(--t-micro);
+    white-space: nowrap;
+  }
+  .mapa__legenda { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-3); align-items: center; justify-content: space-between; }
+  .mapa__legenda .mono { font-size: var(--t-micro); }
+</style>

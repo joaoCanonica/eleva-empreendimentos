@@ -87,6 +87,20 @@ export const empreendimentoSchema = z
         filme: z.object({ video: z.string(), poster: z.string(), duracaoSegundos: z.number().positive().optional() }).optional(),
       })
       .optional(),
+    /**
+     * Página /localizacao. cidade = chave de src/config/cidades.ts.
+     * pontosProximos: só a lista OFICIAL da Eleva, com distância informada por ela. Proibido estimar.
+     */
+    localizacao: z
+      .object({
+        cidade: z.string(),
+        pontosProximos: campo(
+          z.array(z.object({ nome: z.string(), categoria: z.string().optional(), distancia: z.string() })),
+        ),
+        video: z.object({ arquivo: z.string(), poster: z.string(), largura: z.number(), altura: z.number() }).optional(),
+        foto: z.string().optional(),
+      })
+      .optional(),
     obra: z.array(
       z.object({
         /** AAAA-MM ou AAAA-MM-DD */

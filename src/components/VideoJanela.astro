@@ -4,9 +4,11 @@
  * Só toca quando visível e se não houver prefers-reduced-motion nem Save-Data.
  * O pôster é uma <picture> lazy ATRÁS do vídeo (o atributo poster baixaria na carga e disputaria o LCP).
  * Botão de pausa (WCAG 2.2.2). O script é compartilhado por todas as instâncias.
+ * Vídeo com legendaRender no manifest ganha a legenda legal (regra 3) automaticamente, sem prop para desligar.
  */
 import { Picture } from 'astro:assets';
 import { imagem, urlPublica } from '../lib/midia';
+import { LEGENDA_RENDER } from '../lib/legal';
 
 interface Props {
   /** Caminho em public/media (ex.: "video/obra-laje-loop.mp4") */
@@ -21,8 +23,13 @@ interface Props {
 const { video, poster, largura, altura, rotulo, class: cls } = Astro.props;
 const v = urlPublica(video);
 const p = imagem(poster);
+const render = v.item.legendaRender;
+// Render: <figure> com a legenda legal recebe a classe externa; senão a própria janela recebe.
+const Envoltorio = render ? 'figure' : Fragment;
+const propsEnvoltorio = render ? { class: ['janela-fig', cls].filter(Boolean).join(' ') } : {};
 ---
-<div class:list={['janela', cls]} data-janela style={`aspect-ratio:${largura}/${altura}`}>
+<Envoltorio {...propsEnvoltorio}>
+<div class:list={['janela', !render && cls]} data-janela style={`aspect-ratio:${largura}/${altura}`}>
   <Picture
     src={p.src}
     alt=""
@@ -50,8 +57,12 @@ const p = imagem(poster);
     <span class="visualmente-oculto"> vídeo: {rotulo}</span>
   </button>
 </div>
+{render && <figcaption class="janela-fig__legenda" data-legenda-render>{LEGENDA_RENDER}</figcaption>}
+</Envoltorio>
 
 <style>
+  :global(.janela-fig) { margin: 0; }
+  .janela-fig__legenda { padding-top: var(--e-1); font-size: 0.75rem; line-height: 1.45; color: var(--tinta-2); }
   .janela { position: relative; overflow: hidden; background: var(--navy); }
   .janela video, .janela :global(.janela__poster) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .janela video { background: transparent; }

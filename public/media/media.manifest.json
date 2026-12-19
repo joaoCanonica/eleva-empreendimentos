@@ -594,8 +594,22 @@
       "alt": "Vista aérea do bairro Jardim América com a obra do Essenza Residence."
     },
     {
-      "arquivo": "video/drone-chegada-essenza.mp4",
+      "arquivo": "video/drone-chegada-essenza-recorte.mp4",
       "local": "public/media",
+      "tipo": "video",
+      "origem": "Recorte 0–6 s (WAXLO, ffmpeg) do vídeo de drone do Instagram @elevaempreendimentos",
+      "qualidade": "B",
+      "legendaRender": true,
+      "pessoasReais": false,
+      "rostoIdentificavel": false,
+      "autorizacao": null,
+      "publicavel": true,
+      "nota": "Do meio para o fim o terreno vira o render composto do prédio: exige LEGENDA_RENDER.",
+      "alt": "Voo de drone sobre o Jardim América, em Ituporanga, até a esquina da Rua Canadá, onde o terreno dá lugar ao render do Essenza Residence."
+    },
+    {
+      "arquivo": "video/drone-chegada-essenza.mp4",
+      "local": "referencia/media",
       "tipo": "video",
       "origem": "Instagram @elevaempreendimentos, vídeo de drone (recorte de 9 s)",
       "qualidade": "B",
@@ -603,8 +617,8 @@
       "pessoasReais": false,
       "rostoIdentificavel": false,
       "autorizacao": null,
-      "publicavel": true,
-      "nota": "Termina com render composto e logo/assinatura queimados.",
+      "publicavel": false,
+      "nota": "Logo e assinatura queimados a partir de 6,1 s. Publicar o recorte video/drone-chegada-essenza-recorte.mp4.",
       "alt": "Voo de drone sobre Ituporanga até o terreno, terminando no render do Essenza Residence com o logo da Eleva."
     },
     {

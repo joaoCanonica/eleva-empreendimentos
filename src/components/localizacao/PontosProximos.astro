@@ -1,0 +1,46 @@
+---
+/**
+ * PONTOS PRÓXIMOS — pronto, mas vazio até a Eleva mandar a lista oficial com distâncias.
+ * Proibido estimar distância. Em produção, sem lista confirmada, o componente não renderiza nada.
+ */
+import type { EmpreendimentoInput } from '../../content/schema';
+import { exibivel } from '../../config/tipos';
+import { PRODUCAO } from '../../config/site';
+
+interface Props { pontos: NonNullable<EmpreendimentoInput['localizacao']>['pontosProximos'] }
+const { pontos } = Astro.props;
+const lista = exibivel(pontos, PRODUCAO) ? pontos.v : null;
+const placeholder = !lista && !PRODUCAO;
+---
+{(lista || placeholder) && (
+  <section class="pontos" aria-labelledby="pontos-titulo">
+    <h2 id="pontos-titulo" class="h3">Pontos próximos</h2>
+    {lista ? (
+      <>
+        <ul class="pontos__lista" role="list">
+          {lista.map((p) => (
+            <li class="pontos__item">
+              <span class="pontos__nome">{p.nome}</span>
+              {p.categoria && <span class="secundario pontos__cat">{p.categoria}</span>}
+              <span class="mono medida pontos__dist">{p.distancia}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="mono secundario pontos__fonte">Distâncias informadas pela Eleva Empreendimentos.</p>
+      </>
+    ) : (
+      <p class="pontos__vazio mono">Aguardando a lista oficial da Eleva, com distâncias. Visível só fora de produção.</p>
+    )}
+  </section>
+)}
+
+<style>
+  .pontos { display: grid; gap: var(--e-3); }
+  .pontos h2 { margin: 0; }
+  .pontos__lista { margin: 0; padding: 0; list-style: none; border-top: var(--linha); }
+  .pontos__item { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--e-2); padding-block: var(--e-2); border-bottom: var(--linha); }
+  .pontos__cat { grid-column: 1; font-size: var(--t-pequeno); }
+  .pontos__dist { grid-column: 2; grid-row: 1; }
+  .pontos__fonte, .pontos__vazio { margin: 0; font-size: var(--t-micro); }
+  .pontos__vazio { padding: var(--e-3); outline: 1px dashed var(--vidro); color: var(--tinta-2); }
+</style>

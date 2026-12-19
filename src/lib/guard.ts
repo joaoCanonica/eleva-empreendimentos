@@ -2,6 +2,7 @@
  * Trava de dados (regra 1). Sem APIs de Node: usado no astro.config (build) e na faixa de dev.
  */
 import { empresa } from '../config/empresa';
+import { cidades } from '../config/cidades';
 import { empreendimentos } from '../content/empreendimentos';
 import { isCampo, type Status } from '../config/tipos';
 
@@ -30,6 +31,7 @@ function varrer(no: unknown, caminho: string, out: Pendencia[]): void {
 export function coletarPendencias(): Pendencia[] {
   const out: Pendencia[] = [];
   varrer(empresa, 'empresa', out);
+  varrer(cidades, 'cidades', out);
   for (const e of empreendimentos) varrer(e, e.slug, out);
   return out.sort((a, b) => (a.status === b.status ? 0 : a.status === 'bloqueante' ? -1 : 1));
 }

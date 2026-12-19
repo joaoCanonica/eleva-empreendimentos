@@ -113,6 +113,14 @@ export const essenza = {
     // duração medida com ffprobe no arquivo: 93,4 s
     filme: { video: 'video/essenza-filme-oficial.mp4', poster: 'video/essenza-filme-oficial-poster.jpg', duracaoSegundos: 93.4 },
   },
+  // Página /localizacao.
+  localizacao: {
+    cidade: 'ituporanga',
+    pontosProximos: { v: null, s: 'aviso' }, // PENDENTE — lista oficial da Eleva com distâncias. Não estimar.
+    // Recorte 0–6 s do drone: o original (referencia/media) tem logo queimado a partir de 6,1 s.
+    video: { arquivo: 'video/drone-chegada-essenza-recorte.mp4', poster: 'video/drone-chegada-essenza-poster.jpg', largura: 540, altura: 960 },
+    foto: 'cidade/ituporanga-por-do-sol.jpg', // autoria PENDENTE (ver manifest)
+  },
   // Diário — datas confirmadas pelo Instagram. Adicionar marco = 1 objeto.
   obra: [
     { data: '2026-01', marco: 'Lançamento do Essenza Residence' },

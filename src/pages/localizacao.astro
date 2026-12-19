@@ -1,0 +1,172 @@
+---
+/**
+ * /localizacao — vídeo de drone + cidade, esquema de mapa sem script, pontos próximos (vazio até a lista oficial)
+ * e contexto factual da cidade com fonte. Um bloco por empreendimento com `localizacao` no config.
+ */
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Cota from '../components/Cota.astro';
+import Botao from '../components/Botao.astro';
+import AvisoLegal from '../components/AvisoLegal.astro';
+import VideoJanela from '../components/VideoJanela.astro';
+import MapaEsquema from '../components/localizacao/MapaEsquema.astro';
+import PontosProximos from '../components/localizacao/PontosProximos.astro';
+import { empreendimentos } from '../content/empreendimentos';
+import { cidades, type ChaveCidade } from '../config/cidades';
+import { publicavel } from '../config/tipos';
+import { SITE } from '../config/site';
+import { imagem } from '../lib/midia';
+import { linkWhatsApp } from '../lib/whatsapp';
+import { linkMapa } from '../lib/mapa';
+import { numero } from '../lib/formato';
+
+const itens = empreendimentos
+  .filter((e) => e.localizacao && publicavel(e.endereco))
+  .map((emp) => {
+    const loc = emp.localizacao!;
+    const cidade = cidades[loc.cidade as ChaveCidade];
+    if (!cidade) throw new Error(`[localizacao] cidade "${loc.cidade}" não existe em src/config/cidades.ts`);
+    const endereco = emp.endereco.v as string;
+    const [rua, bairroCidade, cep] = endereco.split(' — ');
+    const bairro = (bairroCidade ?? '').split(',')[0]!.trim();
+    return { emp, loc, cidade, endereco, rua, bairroCidade, bairro, cep, foto: loc.foto ? imagem(loc.foto) : null };
+  });
+const nomes = itens.map((i) => i.emp.nome).join(', ');
+---
+<Base
+  titulo={`Localização · ${nomes} | ${SITE.nome}`}
+  descricao={`Onde fica o ${nomes}: ${itens.map((i) => i.endereco).join('; ')}. ${SITE.desambiguacao}.`}
+  nav={{ contexto: 'localizacao' }}
+>
+  {itens.map(({ emp, loc, cidade, endereco, rua, bairroCidade, bairro, cep, foto }, n) => (
+    <article class="local" aria-labelledby={`local-${emp.slug}`}>
+      <div class="grade local__abertura">
+        <div class="local__texto">
+          <Cota valor="+0,00" rotulo={rua} linha led />
+          {n === 0
+            ? <h1 id={`local-${emp.slug}`} class="display-1">Localização</h1>
+            : <h2 id={`local-${emp.slug}`} class="display-2">{emp.nome}</h2>}
+          <address class="local__endereco">
+            <span class="display-2 local__rua">{rua}</span>
+            <span class="lead">{bairroCidade}</span>
+            {cep && <span class="mono secundario">{cep}</span>}
+          </address>
+          <p class="secundario local__emp"><a href={`/${emp.slug}`}>{emp.nome}</a></p>
+          <div class="local__acoes">
+            <Botao href={linkMapa(endereco)} externo>Abrir no Google Maps</Botao>
+            <Botao href={linkWhatsApp('localizacao')} variante="secundario" externo>Perguntar pelo WhatsApp</Botao>
+          </div>
+        </div>
+        {loc.video && (
+          <VideoJanela
+            video={loc.video.arquivo}
+            poster={loc.video.poster}
+            largura={loc.video.largura}
+            altura={loc.video.altura}
+            rotulo={`Voo de drone sobre o ${bairro} até a ${rua}`}
+            class="local__video"
+          />
+        )}
+        {foto && (
+          <figure class="local__foto">
+            <Picture
+              src={foto.src}
+              alt={foto.item.alt}
+              formats={['avif', 'webp']}
+              widths={[360, 540, 720].filter((w) => w <= foto.src.width)}
+              sizes="(min-width: 64rem) 22vw, 0px"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption class="mono secundario">{cidade.nome}/{cidade.uf}</figcaption>
+          </figure>
+        )}
+      </div>
+
+      <section class="grade local__mapa" aria-labelledby={`mapa-${emp.slug}`}>
+        <div class="local__mapa-texto">
+          <Cota valor="Mapa" />
+          <h2 id={`mapa-${emp.slug}`} class="h2" data-revela>Onde fica</h2>
+          <p class="secundario" data-revela style="--i:1">{rua}, no {bairro}.</p>
+        </div>
+        <div class="local__mapa-quadro" data-revela style="--i:2">
+          <MapaEsquema endereco={endereco} bairro={bairro} cidade={`${cidade.nome}/${cidade.uf}`} />
+        </div>
+      </section>
+
+      <div class="grade local__info">
+        <section class="local__cidade" aria-labelledby={`cidade-${emp.slug}`}>
+          <Cota valor={cidade.nome} />
+          <h2 id={`cidade-${emp.slug}`} class="h2" data-revela>{cidade.nome}</h2>
+          <ul class="local__fatos" role="list">
+            {publicavel(cidade.regiao) && (
+              <li><span class="mono secundario">Região</span><span>{cidade.regiao.v}, {cidade.uf}</span></li>
+            )}
+            {publicavel(cidade.populacao) && (
+              <li>
+                <span class="mono secundario">População</span>
+                <span><span class="mono medida">{numero(cidade.populacao.v.habitantes)}</span> habitantes (Censo {cidade.populacao.v.ano})</span>
+              </li>
+            )}
+            {publicavel(cidade.conhecidaComo) && (
+              <li><span class="mono secundario">Conhecida como</span><span>{cidade.conhecidaComo.v}</span></li>
+            )}
+          </ul>
+          <p class="mono secundario local__fonte">
+            Fonte: <a href={cidade.fonte.url} rel="noopener" target="_blank">{cidade.fonte.rotulo}<span class="visualmente-oculto"> (abre em nova aba)</span></a>.
+          </p>
+        </section>
+        <div class="local__pontos">
+          <PontosProximos pontos={loc.pontosProximos} />
+        </div>
+      </div>
+
+      <div class="grade local__rodape">
+        <AvisoLegal emp={emp} class="local__aviso" />
+      </div>
+    </article>
+  ))}
+</Base>
+
+<script>
+  import '../scripts/revela';
+</script>
+
+<style>
+  .local__abertura { padding-block: var(--e-5) var(--secao); row-gap: var(--e-5); align-items: start; }
+  .local__texto { display: grid; gap: var(--e-3); justify-items: start; }
+  .local__texto h1, .local__texto h2 { margin: 0; }
+  .local__endereco { display: grid; gap: var(--e-1); font-style: normal; }
+  .local__rua { font-family: var(--f-display); }
+  .local__emp { margin: 0; }
+  .local__acoes { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+  .local :global(.local__video) { width: min(100%, 22rem); }
+  .local__foto { display: none; margin: 0; }
+  .local__foto :global(img) { width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; }
+  .local__foto figcaption { padding-top: var(--e-1); font-size: var(--t-micro); }
+
+  .local__mapa { padding-block: var(--secao); row-gap: var(--e-4); background: var(--concreto); align-items: center; }
+  .local__mapa-texto { display: grid; gap: var(--e-2); justify-items: start; }
+  .local__mapa-texto h2, .local__mapa-texto p { margin: 0; }
+
+  .local__info { padding-block: var(--secao); row-gap: var(--e-6); align-items: start; }
+  .local__cidade { display: grid; gap: var(--e-3); justify-items: start; }
+  .local__cidade h2 { margin: 0; }
+  .local__fatos { margin: 0; padding: 0; list-style: none; width: 100%; border-top: var(--linha); }
+  .local__fatos li { display: grid; grid-template-columns: minmax(8rem, 1fr) 2fr; gap: var(--e-2); padding-block: var(--e-2); border-bottom: var(--linha); }
+  .local__fatos li > .mono { font-size: var(--t-micro); }
+  .local__fonte { margin: 0; font-size: var(--t-micro); }
+  .local__rodape { padding-bottom: var(--secao); }
+  .local :global(.local__aviso) { color: var(--tinta-2); }
+
+  @media (min-width: 64rem) {
+    .local__texto { grid-column: 1 / span 5; align-self: center; }
+    .local :global(.local__video) { grid-column: 7 / span 3; width: 100%; }
+    .local__foto { display: block; grid-column: 10 / span 3; }
+    .local__mapa-texto { grid-column: 1 / span 4; }
+    .local__mapa-quadro { grid-column: 5 / -1; }
+    .local__cidade { grid-column: 1 / span 6; }
+    .local__pontos { grid-column: 8 / -1; }
+    .local :global(.local__aviso) { grid-column: 1 / span 8; }
+  }
+</style>
