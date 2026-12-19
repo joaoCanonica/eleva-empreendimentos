@@ -92,8 +92,10 @@ export const empreendimentoSchema = z
         /** AAAA-MM ou AAAA-MM-DD */
         data: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/),
         marco: z.string(),
-        /** Caminho relativo a public/media/ */
-        midia: z.string().optional(),
+        /** Foto(s) do marco (caminho de src/lib/midia). No /obra, foto com pessoas reais só entra com autorização. */
+        midia: z.union([z.string(), z.array(z.string())]).optional(),
+        /** Vídeo curto em loop como "janela" no corte (VideoJanela). */
+        video: z.object({ arquivo: z.string(), poster: z.string(), largura: z.number(), altura: z.number() }).optional(),
       }),
     ),
   })

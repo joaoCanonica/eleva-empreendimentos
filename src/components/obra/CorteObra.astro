@@ -1,0 +1,121 @@
+---
+/**
+ * DIÁRIO EM CORTE — cada marco do config é uma laje de um corte em elevação desenhado em SVG (linhas finas).
+ * Leitura de cima para baixo = do mais recente ao lançamento; o prédio "cresce" para cima.
+ * Executado = traço cheio; próximas etapas = tracejado (sem data: previsão só se confirmada).
+ * Fotos: só sem pessoas reais, ou com autorizacao=true no manifest (hoje nenhuma autorizada).
+ */
+import { Picture } from 'astro:assets';
+import type { EmpreendimentoInput } from '../../content/schema';
+import { itemMidia, imagem } from '../../lib/midia';
+import { dataLonga } from '../../lib/datas';
+import { publicavel } from '../../config/tipos';
+import { empresa } from '../../config/empresa';
+import Cota from '../Cota.astro';
+import VideoJanela from '../VideoJanela.astro';
+
+interface Props { emp: EmpreendimentoInput }
+const { emp } = Astro.props;
+
+const podeFoto = (arquivo: string) => {
+  const it = itemMidia(arquivo);
+  return !it.pessoasReais || it.autorizacao === true;
+};
+const marcos = [...emp.obra]
+  .sort((a, b) => (a.data < b.data ? 1 : -1))
+  .map((m) => {
+    const lista = m.midia === undefined ? [] : Array.isArray(m.midia) ? m.midia : [m.midia];
+    const fotos = lista.filter(podeFoto).map((a) => imagem(a));
+    return { ...m, fotos, omitidas: lista.length - fotos.length };
+  });
+const previsao = publicavel(emp.previsaoEntrega) ? emp.previsaoEntrega.v : null;
+const insta = publicavel(empresa.instagram) ? empresa.instagram.v : null;
+---
+<ol class="corte" reversed aria-label={`Diário de obra do ${emp.nome}, do registro mais recente ao mais antigo`}>
+  <li class="laje laje--futura" aria-label="Próximas etapas">
+    <svg class="laje__corte" viewBox="0 0 72 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <line x1="10" y1="0" x2="10" y2="100" />
+      <line x1="62" y1="0" x2="62" y2="100" />
+      <line class="laje__laje" x1="4" y1="99" x2="68" y2="99" />
+    </svg>
+    <div class="laje__conteudo">
+      <p class="laje__data mono">Próximas etapas{previsao && ` · entrega prevista: ${previsao}`}</p>
+      <p class="laje__marco">A obra segue. Cada etapa entra aqui quando é executada.</p>
+      {insta && <a class="laje__insta" href={insta} target="_blank" rel="noopener">Acompanhe a obra no Instagram<span class="visualmente-oculto"> (abre em nova aba)</span></a>}
+    </div>
+  </li>
+  {marcos.map((m, i) => (
+    <li class:list={['laje', { 'laje--atual': i === 0 }]} data-revela style={`--i:${Math.min(i, 3)}`}>
+      <svg class="laje__corte" viewBox="0 0 72 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <line x1="10" y1="0" x2="10" y2="100" />
+        <line x1="62" y1="0" x2="62" y2="100" />
+        <line class="laje__laje" x1="4" y1="99" x2="68" y2="99" />
+      </svg>
+      <div class="laje__conteudo">
+        {i === 0 && <Cota valor="Estágio atual" linha led class="laje__cota" />}
+        <p class="laje__data mono"><time datetime={m.data}>{dataLonga(m.data)}</time></p>
+        <h3 class="laje__marco">{m.marco}</h3>
+        {(m.fotos.length > 0 || m.video) && (
+          <div class="laje__midias">
+            {m.video && (
+              <VideoJanela
+                video={m.video.arquivo}
+                poster={m.video.poster}
+                largura={m.video.largura}
+                altura={m.video.altura}
+                rotulo={`${m.marco}: vídeo da obra`}
+                class="laje__video"
+              />
+            )}
+            {m.fotos.map((f) => (
+              <Picture
+                src={f.src}
+                alt={f.item.alt}
+                formats={['avif', 'webp']}
+                widths={[320, 480, 640].filter((w) => w <= f.src.width)}
+                sizes="(min-width: 64rem) 22vw, 70vw"
+                loading="lazy"
+                decoding="async"
+                class="laje__foto"
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </li>
+  ))}
+  <li class="laje laje--terreno" aria-hidden="true">
+    <div class="terreno"><Cota valor="+0,00" rotulo="Terreno · Rua Canadá" linha /></div>
+  </li>
+</ol>
+
+<style>
+  .corte { list-style: none; margin: 0; padding: 0; --traco: var(--navy); }
+  .laje { position: relative; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); column-gap: var(--e-3); }
+  .laje__corte { width: 100%; height: 100%; overflow: visible; }
+  /* Pilares 1 px; laje com espessura fixa (non-scaling-stroke: não estica com a altura do item). */
+  .laje__corte line { stroke: var(--traco); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  .laje__corte .laje__laje { stroke-width: 4px; }
+  .laje--futura .laje__corte line { stroke-dasharray: 5 4; stroke: var(--tinta-2); }
+  .laje--futura .laje__corte .laje__laje { stroke-width: 1px; }
+  .laje--atual .laje__corte .laje__laje { stroke: var(--led); }
+  .laje__conteudo { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: var(--e-1); align-content: start; padding-block: var(--e-5) var(--e-6); border-bottom: 1px solid var(--linha-cor); }
+  .laje--futura .laje__conteudo { border-bottom-style: dashed; color: var(--tinta-2); }
+  .laje__data { margin: 0; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: var(--tracking-mono); color: var(--tinta-2); }
+  .laje__marco { margin: 0; font-family: var(--f-display); font-size: var(--t-h3); line-height: var(--lh-titulo); font-weight: 400; }
+  .laje--atual .laje__marco { font-size: var(--t-h2); }
+  .laje__conteudo :global(.laje__cota) { margin-bottom: var(--e-1); max-width: 100%; min-width: 0; }
+  .laje__insta { justify-self: start; color: inherit; min-height: 24px; }
+  .laje__midias { min-width: 0; max-width: 100%; display: flex; gap: var(--e-2); margin-top: var(--e-2); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--e-1); }
+  .laje__midias > :global(*) { flex: none; scroll-snap-align: start; }
+  .laje__midias :global(.laje__foto) { width: min(70vw, 20rem); height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+  .laje__midias :global(.laje__video) { width: min(48vw, 13rem); }
+  .laje--terreno { grid-template-columns: 1fr; }
+  .terreno { padding-top: var(--e-2); border-top: 2px solid var(--navy); background: repeating-linear-gradient(-45deg, transparent 0 6px, rgb(3 11 39 / 0.18) 6px 7px) top / 100% 1.25rem no-repeat; padding-top: 1.75rem; }
+  @media (min-width: 64rem) {
+    .laje { grid-template-columns: 7rem minmax(0, 1fr); column-gap: var(--e-5); }
+    .laje__midias { overflow: visible; flex-wrap: wrap; }
+    .laje__midias :global(.laje__foto) { width: 15rem; }
+    .laje__midias :global(.laje__video) { width: 11rem; }
+  }
+</style>

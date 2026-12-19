@@ -116,11 +116,17 @@ export const essenza = {
   // Diário — datas confirmadas pelo Instagram. Adicionar marco = 1 objeto.
   obra: [
     { data: '2026-01', marco: 'Lançamento do Essenza Residence' },
-    { data: '2026-05-06', marco: 'Sapatas concretadas', midia: 'obra/fundacao-concretagem-sapata.jpg' },
+    {
+      data: '2026-05-06',
+      marco: 'Sapatas concretadas',
+      // Mesmo vídeo da fundação. A foto da concretagem tem operários: fica fora do /obra (sem autorização).
+      midia: ['obra/fundacao-concretagem-sapata.jpg', 'obra/fundacao-escavacao.jpg', 'obra/fundacao-formas-sapata.jpg'],
+      video: { arquivo: 'video/obra-fundacao-loop.mp4', poster: 'video/obra-fundacao-loop-poster.jpg', largura: 540, altura: 960 },
+    },
     { data: '2026-06-09', marco: 'Concretagem do 1º pavimento' },
     { data: '2026-08-18', marco: 'Visita de alunos do Colégio Galileu à obra' },
     { data: '2026-09-16', marco: 'Chegada das vigotas', midia: 'obra/vigotas-formas-pavimento.jpg' },
-    { data: '2026-09-24', marco: 'Primeira laje concretada', midia: 'obra/laje-drone-bomba.jpg' },
+    { data: '2026-09-24', marco: 'Primeira laje concretada', midia: ['obra/laje-drone-bomba.jpg', 'obra/concreto-caminhao-detalhe.jpg'] },
     { data: '2026-11-11', marco: 'Pilares do 2º pavimento' },
     { data: '2026-12-15', marco: 'Concretagem da segunda laje', midia: 'obra/laje-concretagem-equipe.jpg' },
   ],

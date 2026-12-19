@@ -1,0 +1,65 @@
+---
+/** /obra — diário de obra em corte, para cada empreendimento com marcos no config. */
+import Base from '../layouts/Base.astro';
+import CorteObra from '../components/obra/CorteObra.astro';
+import AvisoLegal from '../components/AvisoLegal.astro';
+import Botao from '../components/Botao.astro';
+import Etiqueta from '../components/Etiqueta.astro';
+import { empreendimentos } from '../content/empreendimentos';
+import { publicavel } from '../config/tipos';
+import { SITE } from '../config/site';
+import { linkWhatsApp } from '../lib/whatsapp';
+import { maisRecente, dataLonga } from '../lib/datas';
+
+const comObra = empreendimentos.filter((e) => e.obra.length > 0);
+const nomes = comObra.map((e) => e.nome).join(', ');
+---
+<Base
+  titulo={`Diário de obra · ${nomes} | ${SITE.nome}`}
+  descricao={`Diário de obra do ${nomes}: cada etapa registrada com data. ${SITE.desambiguacao}.`}
+  nav={{ contexto: 'obra' }}
+>
+  <div class="grade topo">
+    <h1 class="display-1">Diário de obra</h1>
+    <p class="lead secundario">Cada etapa, com data, desenhada como um corte do prédio: a mais recente no alto.</p>
+  </div>
+
+  {comObra.map((emp) => {
+    const ultimo = maisRecente(emp.obra);
+    return (
+      <section class="grade obra" aria-labelledby={`obra-${emp.slug}`}>
+        <header class="obra__cabeca">
+          <h2 id={`obra-${emp.slug}`} class="h2"><a href={`/${emp.slug}`}>{emp.nome}</a></h2>
+          {publicavel(emp.status) && <Etiqueta tom="led">{emp.status.v}</Etiqueta>}
+          {ultimo && <p class="mono secundario obra__ultimo">Atualizado em <time datetime={ultimo.data}>{dataLonga(ultimo.data)}</time></p>}
+          <Botao href={linkWhatsApp('obra')} variante="secundario" externo>Perguntar sobre a obra</Botao>
+        </header>
+        <div class="obra__corte">
+          <CorteObra emp={emp} />
+        </div>
+        <AvisoLegal emp={emp} class="obra__aviso" />
+      </section>
+    );
+  })}
+</Base>
+
+<script>
+  import '../scripts/revela';
+</script>
+
+<style>
+  .topo { padding-block: var(--e-5) var(--e-4); row-gap: var(--e-2); }
+  .topo h1, .topo p { margin: 0; }
+  .topo p { max-width: 40ch; }
+  .obra { padding-block: var(--e-4) var(--secao); row-gap: var(--e-5); align-items: start; }
+  .obra__cabeca { display: grid; gap: var(--e-2); justify-items: start; }
+  .obra__cabeca h2 { margin: 0; }
+  .obra__cabeca h2 a { color: inherit; text-decoration: none; }
+  .obra__ultimo { margin: 0; font-size: var(--t-micro); }
+  .obra :global(.obra__aviso) { color: var(--tinta-2); }
+  @media (min-width: 64rem) {
+    .obra__cabeca { grid-column: 1 / span 3; position: sticky; top: calc(var(--nav-h) + var(--e-3)); }
+    .obra__corte { grid-column: 4 / -1; }
+    .obra :global(.obra__aviso) { grid-column: 4 / -1; }
+  }
+</style>
