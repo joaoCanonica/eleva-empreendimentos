@@ -83,3 +83,36 @@ export function fichaTecnica(emp: EmpreendimentoInput): Linha[] {
     { chave: 'Previsão de entrega', valor: emp.previsaoEntrega.v, status: emp.previsaoEntrega.s },
   ];
 }
+
+/** Tipologia com o espelho resolvido: Final 03 herda programa, áreas e ambientes do Final 02. */
+export interface TipologiaResolvida {
+  id: string;
+  nome: string;
+  posicao: { v: 'frente' | 'fundos' | null; s: Status };
+  programa: { v: string | null; s: Status };
+  area: { v: number | null; s: Status };
+  vagas: { v: number | null; s: Status };
+  ambientes: { v: readonly (readonly [string, string | null])[] | null; s: Status };
+  /** Nome da tipologia de origem quando a planta é espelhada. */
+  espelhoDe?: { id: string; nome: string };
+}
+
+export function tipologiasResolvidas(emp: EmpreendimentoInput): TipologiaResolvida[] {
+  const porId = new Map(emp.tipologias.map((t) => [t.id, t]));
+  return emp.tipologias.flatMap((t): TipologiaResolvida[] => {
+    const base = 'espelhoDe' in t ? porId.get(t.espelhoDe) : t;
+    if (!base || 'espelhoDe' in base) return [];
+    return [
+      {
+        id: t.id,
+        nome: t.nome,
+        posicao: t.posicao,
+        programa: base.programa,
+        area: base.areaPrivativaAprox,
+        vagas: base.vagas,
+        ambientes: base.ambientes,
+        ...('espelhoDe' in t ? { espelhoDe: { id: base.id, nome: base.nome } } : {}),
+      },
+    ];
+  });
+}

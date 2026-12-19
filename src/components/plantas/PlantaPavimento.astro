@@ -1,0 +1,74 @@
+---
+/**
+ * Planta do pavimento-tipo com hotspots SVG por tipologia (do config `plantaPavimento`).
+ * Trocar a planta por versão em alta/vetor = mudar só o config. Hotspot 'aviso' só aparece no dev.
+ * `destaque` marca uma tipologia (páginas por tipologia).
+ */
+import type { EmpreendimentoInput } from '../../content/schema';
+import { exibivel } from '../../config/tipos';
+import { PRODUCAO } from '../../config/site';
+import ImagemRender from '../ImagemRender.astro';
+
+interface Props { emp: EmpreendimentoInput; destaque?: string; sizes?: string; titulo?: boolean }
+const { emp, destaque, sizes = '(min-width: 64rem) 34vw, 92vw', titulo = true } = Astro.props;
+const planta = emp.plantaPavimento!;
+const nomes = new Map(emp.tipologias.map((t) => [t.id, t.nome]));
+const hotspots = planta.hotspots.filter((h) => exibivel({ v: h.pontos, s: h.s }, PRODUCAO));
+// Centro do polígono para o rótulo.
+const centro = (pts: string) => {
+  const p = pts.trim().split(/\s+/).map((xy) => xy.split(',').map(Number) as [number, number]);
+  return [p.reduce((s, [x]) => s + x, 0) / p.length, p.reduce((s, [, y]) => s + y, 0) / p.length] as const;
+};
+---
+<div class="planta" data-planta>
+  {titulo && <p class="planta__titulo mono">Pavimento-tipo · planta de divulgação</p>}
+  <div class="planta__img">
+    <ImagemRender arquivo={planta.imagem} widths={[360, 540, 720]} sizes={sizes} />
+    {hotspots.length > 0 && (
+      <svg class="planta__hotspots" viewBox="0 0 100 100" preserveAspectRatio="none" role="group" aria-label="Apartamentos na planta">
+        {hotspots.map((h) => {
+          const [cx, cy] = centro(h.pontos);
+          const nome = nomes.get(h.tipologia) ?? h.tipologia;
+          return (
+            <a
+              href={`/${emp.slug}/plantas/${h.tipologia}`}
+              class:list={['hotspot', { 'hotspot--destaque': destaque === h.tipologia, 'hotspot--aviso': h.s !== 'confirmado' }]}
+              aria-label={`${nome}: abrir a planta${h.s !== 'confirmado' ? ' (posição na planta a confirmar)' : ''}`}
+              aria-current={destaque === h.tipologia ? 'page' : undefined}
+            >
+              <polygon points={h.pontos} vector-effect="non-scaling-stroke" />
+              <text x={cx} y={cy} text-anchor="middle" dominant-baseline="middle" aria-hidden="true">{nome}</text>
+            </a>
+          );
+        })}
+      </svg>
+    )}
+  </div>
+</div>
+
+<style>
+  .planta { display: grid; gap: var(--e-1); }
+  .planta__titulo { margin: 0; font-size: var(--t-micro); text-transform: uppercase; letter-spacing: var(--tracking-mono); color: var(--tinta-2); }
+  .planta__img { position: relative; }
+  .planta__hotspots { position: absolute; inset: 0 0 auto 0; width: 100%; aspect-ratio: 720 / 1280; height: auto; overflow: visible; }
+  .hotspot polygon { fill: rgb(30 50 122 / 0); stroke: rgb(30 50 122 / 0.55); stroke-width: 1px; transition: fill var(--d-curta), stroke var(--d-curta); }
+  .hotspot--aviso polygon { stroke-dasharray: 4 3; }
+  .hotspot text {
+    font-family: var(--f-mono);
+    font-size: 3.2px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    fill: var(--navy);
+    paint-order: stroke;
+    stroke: var(--gelo);
+    stroke-width: 0.9px;
+    text-transform: uppercase;
+    /* O viewBox é esticado (preserveAspectRatio=none): compensa a proporção 720×1280. */
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scaleY(0.5625);
+  }
+  .hotspot:hover polygon, .hotspot:focus-visible polygon, .hotspot--destaque polygon { fill: rgb(201 164 106 / 0.22); stroke: var(--led); stroke-width: 2px; }
+  .hotspot:focus-visible { outline: none; }
+  @media (prefers-reduced-motion: reduce) { .hotspot polygon { transition: none; } }
+</style>

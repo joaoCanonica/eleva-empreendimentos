@@ -9,7 +9,7 @@ const ambiente = z.tuple([z.string(), z.string().nullable()]);
 const tipologiaPropria = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   nome: z.string(),
-  posicao: z.enum(['frente', 'fundos']),
+  posicao: campo(z.enum(['frente', 'fundos'])),
   programa: campo(z.string()),
   /** Regra 5: sempre "área privativa aproximada" até o quadro NBR 12.721. Em m². */
   areaPrivativaAprox: campo(z.number().positive()),
@@ -20,7 +20,7 @@ const tipologiaPropria = z.object({
 const tipologiaEspelho = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   nome: z.string(),
-  posicao: z.enum(['frente', 'fundos']),
+  posicao: campo(z.enum(['frente', 'fundos'])),
   /** Planta espelhada de outra tipologia: herda programa, áreas e ambientes. */
   espelhoDe: z.string(),
 });
@@ -67,6 +67,17 @@ export const empreendimentoSchema = z
         calcada: z.number().min(0).max(100),
       })
       .optional(),
+    /**
+     * Planta do pavimento-tipo com hotspots por tipologia (SVG por cima da imagem).
+     * pontos = polígono em coordenadas 0–100 (% da largura e da altura da imagem).
+     * Trocar a imagem por planta em alta/vetor = mudar só este bloco (recalibrar os pontos).
+     */
+    plantaPavimento: z
+      .object({
+        imagem: z.string(),
+        hotspots: z.array(z.object({ tipologia: z.string(), pontos: z.string(), s: status })),
+      })
+      .optional(),
     /** Mídia editorial da página do empreendimento (caminhos de src/lib/midia). */
     midia: z
       .object({
@@ -95,6 +106,9 @@ export const empreendimentoSchema = z
     }
     if (e.cotasFachada && e.pavimentos.v && e.cotasFachada.topos.length !== e.pavimentos.v.tipo + 1) {
       ctx.addIssue({ code: 'custom', message: `cotasFachada.topos precisa de ${e.pavimentos.v.tipo + 1} valores (térreo + ${e.pavimentos.v.tipo} pavimentos)` });
+    }
+    for (const h of e.plantaPavimento?.hotspots ?? []) {
+      if (!ids.has(h.tipologia)) ctx.addIssue({ code: 'custom', message: `plantaPavimento: tipologia "${h.tipologia}" não existe` });
     }
     if (e.precos.mostrar && !e.precos.tabela) {
       ctx.addIssue({ code: 'custom', message: 'precos.mostrar=true exige tabela (valor, data, condições) — regra 4' });

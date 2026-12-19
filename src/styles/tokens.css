@@ -125,6 +125,8 @@
   font-weight: 500;
 }
 .secundario { color: var(--tinta-2); }
+/* Medidas (m², ≈) em Plex Mono sem caixa-alta: "m²" nunca vira "M²". */
+.mono.medida, .medida { font-family: var(--f-mono); text-transform: none; font-variant-numeric: tabular-nums; }
 .visualmente-oculto {
   position: absolute !important;
   width: 1px; height: 1px;

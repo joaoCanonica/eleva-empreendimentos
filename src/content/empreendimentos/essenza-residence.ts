@@ -40,7 +40,7 @@ export const essenza = {
     {
       id: 'final-01',
       nome: 'Final 01',
-      posicao: 'frente',
+      posicao: { v: 'frente', s: 'confirmado' }, // semente
       programa: { v: '2 suítes + 1 dormitório', s: 'confirmado' },
       areaPrivativaAprox: { v: 110, s: 'aviso' },
       vagas: { v: 2, s: 'aviso' },
@@ -61,7 +61,7 @@ export const essenza = {
     {
       id: 'final-02',
       nome: 'Final 02',
-      posicao: 'fundos',
+      posicao: { v: 'fundos', s: 'confirmado' }, // semente
       programa: { v: '1 suíte + 1 dormitório', s: 'confirmado' },
       areaPrivativaAprox: { v: 82, s: 'aviso' },
       vagas: { v: 1, s: 'aviso' },
@@ -77,7 +77,7 @@ export const essenza = {
         s: 'aviso',
       },
     },
-    { id: 'final-03', nome: 'Final 03', posicao: 'fundos', espelhoDe: 'final-02' },
+    { id: 'final-03', nome: 'Final 03', posicao: { v: 'fundos', s: 'confirmado' }, espelhoDe: 'final-02' }, // posição: semente
   ],
   // CONFLITO de preço nas fontes (599 mil × 690–730 mil) — não publicar.
   precos: { mostrar: false, tabela: null },
@@ -88,6 +88,17 @@ export const essenza = {
     platibanda: 13.5,
     topos: [79, 59.3, 40.3, 22], // térreo, 1º, 2º, 3º pavimento
     calcada: 100,
+  },
+  // Planta v2 (a v1 do lançamento está em conflito e fora do build). Pontos medidos sobre a imagem 720×1280.
+  plantaPavimento: {
+    imagem: 'plantas/pavimento-tipo-v2-principal.jpg',
+    hotspots: [
+      // "AP Tipo 01" está escrito na planta, na metade superior.
+      { tipologia: 'final-01', pontos: '37,5 81,5 81,47 61,47 61,38 25,38 25,20 37,20', s: 'confirmado' },
+      // Metades inferiores espelhadas: QUAL lado é o 02 e qual é o 03 não está na planta. Confirmar com a Eleva.
+      { tipologia: 'final-02', pontos: '25,47 54,47 54,95 25,95', s: 'aviso' },
+      { tipologia: 'final-03', pontos: '55,47 83,47 83,95 55,95', s: 'aviso' },
+    ],
   },
   // Mídia editorial da página /essenza-residence (rótulos = diferenciaisComuns confirmados).
   midia: {

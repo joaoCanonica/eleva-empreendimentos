@@ -1,0 +1,92 @@
+---
+/** /{empreendimento}/plantas — explorador na fachada + planta do pavimento com hotspots. */
+import Base from '../../../layouts/Base.astro';
+import ExploradorFachada from '../../../components/plantas/ExploradorFachada.astro';
+import PlantaPavimento from '../../../components/plantas/PlantaPavimento.astro';
+import CartaoTipologia from '../../../components/plantas/CartaoTipologia.astro';
+import AvisoLegal from '../../../components/AvisoLegal.astro';
+import Botao from '../../../components/Botao.astro';
+import Cota from '../../../components/Cota.astro';
+import { empreendimentos } from '../../../content/empreendimentos';
+import type { EmpreendimentoInput } from '../../../content/schema';
+import { tipologiasResolvidas } from '../../../lib/empreendimento';
+import { exibivel } from '../../../config/tipos';
+import { PRODUCAO, SITE } from '../../../config/site';
+import { linkWhatsApp } from '../../../lib/whatsapp';
+import { ROTULO_AREA } from '../../../lib/legal';
+
+export function getStaticPaths() {
+  return empreendimentos.map((emp) => ({ params: { empreendimento: emp.slug }, props: { emp } }));
+}
+interface Props { emp: EmpreendimentoInput }
+const { emp } = Astro.props;
+const tipos = tipologiasResolvidas(emp);
+// O explorador depende do número de pavimentos: sem ele exibível, a página mostra os cartões direto.
+const comExplorador = !!emp.cotasFachada && exibivel(emp.pavimentos, PRODUCAO);
+---
+<Base
+  titulo={`Plantas · ${emp.nome} | ${SITE.nome}`}
+  descricao={`Plantas do ${emp.nome}: ${tipos.map((t) => t.nome).join(', ')}. Áreas informadas como ${ROTULO_AREA}. ${SITE.desambiguacao}.`}
+  nav={{ contexto: 'plantas' }}
+>
+  <div class="grade topo">
+    <nav aria-label="Você está em" class="migalha mono">
+      <a href={`/${emp.slug}`}>{emp.nome}</a> <span aria-hidden="true">/</span> <span aria-current="page">Plantas</span>
+    </nav>
+    <h1 class="display-2">Plantas</h1>
+  </div>
+
+  {comExplorador ? (
+    <ExploradorFachada emp={emp} />
+  ) : (
+    <section class="grade sem-explorador" aria-label="Tipologias">
+      <ul class="cartoes" role="list">
+        {tipos.map((t) => <CartaoTipologia t={t} href={`/${emp.slug}/plantas/${t.id}`} />)}
+      </ul>
+    </section>
+  )}
+
+  {emp.plantaPavimento && (
+    <section class="pavimento tom-concreto secao-adiada" aria-labelledby="pavimento-titulo">
+      <div class="grade pavimento__grade">
+        <div class="pavimento__texto">
+          <Cota valor="Pav. tipo" rotulo="Planta" linha led />
+          <h2 id="pavimento-titulo" class="h2">Planta do pavimento-tipo</h2>
+          <p class="secundario">Selecione um apartamento na planta para abrir a página da tipologia.</p>
+          <ul class="pavimento__links" role="list">
+            {tipos.map((t) => <li><a href={`/${emp.slug}/plantas/${t.id}`}>{t.nome}</a></li>)}
+          </ul>
+          <Botao href={linkWhatsApp('plantas')} externo>Falar sobre as plantas</Botao>
+        </div>
+        <div class="pavimento__planta">
+          <PlantaPavimento emp={emp} />
+        </div>
+      </div>
+    </section>
+  )}
+
+  <div class="grade legal">
+    <AvisoLegal emp={emp} variante="completo" />
+  </div>
+</Base>
+
+<style>
+  .topo { padding-block: var(--e-4) 0; row-gap: var(--e-2); }
+  .topo h1 { margin: 0; }
+  .migalha { font-size: var(--t-micro); text-transform: uppercase; letter-spacing: var(--tracking-mono); color: var(--tinta-2); }
+  .migalha a { color: inherit; }
+  .sem-explorador { padding-block: var(--e-5) var(--secao); }
+  .cartoes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-2); }
+  .pavimento { padding-block: var(--secao); }
+  .pavimento__grade { row-gap: var(--e-5); align-items: start; }
+  .pavimento__texto { display: grid; gap: var(--e-3); justify-items: start; }
+  .pavimento__texto h2, .pavimento__texto p { margin: 0; }
+  .pavimento__links { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--e-3); font-family: var(--f-mono); text-transform: uppercase; font-size: var(--t-mono); letter-spacing: var(--tracking-mono); }
+  .pavimento__links a { color: inherit; display: inline-block; min-height: 24px; }
+  .legal { padding-block: var(--e-6); color: var(--tinta-2); }
+  @media (min-width: 48rem) { .cartoes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) {
+    .pavimento__texto { grid-column: 1 / span 5; position: sticky; top: calc(var(--nav-h) + var(--e-3)); }
+    .pavimento__planta { grid-column: 7 / span 5; }
+  }
+</style>

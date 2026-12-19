@@ -37,7 +37,7 @@ const linhas: Linha[] = emp.tipologias.map((t) => {
               {l.espelho ? `Espelhada do ${l.espelho}` : l.programa}
             </span>
             {l.area && (
-              <span class:list={['tipo__area mono', { 'tipo__area--aviso': l.aviso }]}>
+              <span class:list={['tipo__area mono medida', { 'tipo__area--aviso': l.aviso }]}>
                 {l.area}<span class="tipo__rotulo"> · {ROTULO_AREA}</span>
                 {l.aviso && <span class="tipo__marca"> · a confirmar</span>}
               </span>
