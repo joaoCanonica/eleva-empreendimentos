@@ -4,6 +4,7 @@ import SiteNav from '../components/SiteNav.astro';
 import BotaoFlutuante from '../components/BotaoFlutuante.astro';
 import BannerConsentimento from '../components/BannerConsentimento.astro';
 import AvisoLegal from '../components/AvisoLegal.astro';
+import Voltar from '../components/Voltar.astro';
 import type { ContextoWhatsApp } from '../lib/whatsapp';
 import { SITE, PRODUCAO } from '../config/site';
 import { empresa } from '../config/empresa';
@@ -103,6 +104,7 @@ const canonical = SITE.url ? new URL(caminho, SITE.url).href : undefined;
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <header class="site-header">
       <slot name="header"><SiteNav {...nav} /></slot>
+      <Voltar caminho={caminho} />
     </header>
     <main id="conteudo" tabindex="-1">
       <slot />
