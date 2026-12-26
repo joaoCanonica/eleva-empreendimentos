@@ -139,20 +139,19 @@ marca tracejada "a confirmar" e o aviso legal mostra `[CARTÓRIO PENDENTE]`.
 
 ## 6. Aceite: build de produção
 
-`pnpm build:prod` **falha** hoje, de propósito:
+Cartório confirmado pela Eleva em 2026-12-26 (Ofício de Registro de Imóveis de Ituporanga/SC). `pnpm build:prod`
+passa no guard e no compliance estrito, e o CI passou a exigir esse build:
 
 ```
-[eleva:guard] Build de produção bloqueado: 1 campo(s) 'bloqueante' sem confirmação.
-  ✖ essenza-residence.cartorio
+[eleva:guard] nenhum campo bloqueante — build de produção liberado.
+[compliance] ✓ 13 páginas e 5 textos sem violação (produção).
 ```
 
-Para liberar: preencher `cartorio` em `src/content/empreendimentos/essenza-residence.ts` com o nome do cartório
-confirmado pela Eleva e status `confirmado`. A partir daí o mesmo build passa no guard e no compliance (verificado com
-um cartório de teste, não commitado).
+Até 2026-12-26 o build falhava de propósito com `✖ essenza-residence.cartorio`.
 
 ## 7. Checklist de entrega ao cliente
 
-- [ ] Cartório confirmado → build de produção liberado
+- [x] Cartório confirmado → build de produção liberado (2026-12-26)
 - [ ] Quadro de áreas e plantas oficiais trocados no config (status → confirmado)
 - [ ] Renders originais em alta substituindo os frames de vídeo
 - [ ] Previsão de entrega (se autorizada)
