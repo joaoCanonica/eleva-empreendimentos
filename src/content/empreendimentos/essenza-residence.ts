@@ -12,9 +12,8 @@ export const essenza = {
   cno: { v: '900269481673', s: 'confirmado' },
   areaConstruidaCNO: { v: 1192, s: 'confirmado' }, // m²
   incorporacao: { v: { registro: 'R-12-33.449', matricula: '33.449' }, s: 'confirmado' },
-  // PENDENTE — provável "Ofício de Registro de Imóveis de Ituporanga/SC". NÃO preencher sem confirmação documental.
-  // Lei 4.591/64 art. 32 §3º: sem cartório, o build de produção falha.
-  cartorio: { v: null, s: 'bloqueante' },
+  // Confirmado pelo cliente em 2026-12-26. Lei 4.591/64 art. 32 §3º: sem cartório, o build de produção falha.
+  cartorio: { v: 'Ofício de Registro de Imóveis de Ituporanga/SC', s: 'confirmado' },
   pavimentos: { v: { terreo: 'garagem em pilotis + portaria', tipo: 3 }, s: 'aviso' }, // pelos renders; confirmar
   unidadesPorAndar: { v: 3, s: 'aviso' },
   totalUnidades: { v: 9, s: 'aviso' }, // inferido 3×3; confirmar

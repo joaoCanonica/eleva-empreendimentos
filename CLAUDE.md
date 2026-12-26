@@ -14,8 +14,8 @@ REGRAS INEGOCIÁVEIS
 1. Nunca inventar dado. O que não está em src/config/*.ts como "confirmado" não aparece no site.
    Status possíveis: confirmado | opcional | aviso | bloqueante. O build FALHA com bloqueante em produção.
 2. Lei 4.591/64 art. 32 §3º: toda página que anuncia o Essenza mostra o registro da incorporação + o cartório:
-   "Incorporação registrada sob R-12-33.449, matrícula 33.449, no {cartorio}." O cartório é PENDENTE
-   (provável: Ofício de Registro de Imóveis de Ituporanga/SC). Sem cartório confirmado → build de produção falha.
+   "Incorporação registrada sob R-12-33.449, matrícula 33.449, no {cartorio}." Cartório CONFIRMADO em 2026-12-26:
+   Ofício de Registro de Imóveis de Ituporanga/SC. Sem cartório confirmado → build de produção falha.
 3. Renders: legenda "Imagens meramente ilustrativas. Mobiliário, decoração e paisagismo não fazem parte do
    contrato." em toda imagem de render/decorado. Especificações: "conforme memorial descritivo".
 4. Preço: desligado por padrão (MOSTRAR_PRECOS=false). Se ligado: valor + data da tabela + condições +
@@ -47,7 +47,7 @@ IDENTIDADE
   A Curva, A Coluna, Luz de Treino, Verbete, O Fiel, Edição Todalinda.
 
 CONTATO: WhatsApp (47) 98823-3229 → link único via linkWhatsApp(contexto). Instagram @elevaempreendimentos.
-E-mail, horário, previsão de entrega, cartório: PENDENTES.
+E-mail, horário, previsão de entrega: PENDENTES.
 ```
 
 ## Mapa do repositório
@@ -75,12 +75,12 @@ E-mail, horário, previsão de entrega, cartório: PENDENTES.
 - QA/compliance: `scripts/compliance.mjs` varre o `dist` no fim do `pnpm build` (incorporação em toda página que cita o Essenza — com cartório em produção; render só em `<figure>` com `data-legenda-render`; palavras proibidas; preço; "≈"/"aproximad" em m²; wa.me; rosto identificável sem autorização → erro, pessoas sem rosto → aviso). O rodapé do `Base` traz o registro da incorporação (`avisoRodape`, false nas páginas com `<AvisoLegal>` no corpo). Relatório e roteiro de leitor de tela em `docs/QA.md`.
 - Performance: imagens do Manifesto ficam `display:none` sob `html.entrada` (lazy + display:none não baixa → nada disputa com o LCP); `VideoJanela` só toca após `load` (`prioridade` deixa o pôster eager quando ele é o LCP); `PlantaPavimento prioridade` nas páginas onde a planta é o LCP. Scroll-driven animation em LONGHANDS (`animation-name`… + `animation-timeline`): o minificador funde o atalho e o Chrome descarta.
 
-- Deploy (Vercel): `vercel.json` com `cleanUrls: true` é obrigatório — o build é `format: 'file'` (`/obra` → `obra.html`); sem ele toda rota além da home dá 404. Cache imutável em `/_astro` e `/fonts`, headers de segurança. `src/pages/404.astro` → `dist/404.html`. Sem `PUBLIC_ENV=production` no projeto da Vercel o deploy é o build de dev (robots bloqueia tudo, dados `aviso` visíveis).
+- Deploy (Vercel): `vercel.json` com `cleanUrls: true` é obrigatório — o build é `format: 'file'` (`/obra` → `obra.html`); sem ele toda rota além da home dá 404. Cache imutável em `/_astro` e `/fonts`, headers de segurança. `src/pages/404.astro` → `dist/404.html`. Sem `PUBLIC_ENV=production` no projeto da Vercel o deploy é o build de dev (robots bloqueia tudo, dados `aviso` visíveis). Com ele, robots só libera a indexação quando `empresa.dominio` for confirmado.
 
 ## Comandos
 - `pnpm dev` — dev com faixa "PENDÊNCIAS (n)".
-- `pnpm build` — manifest check + astro check + grep WhatsApp + build + compliance (passa com pendências; cartório pendente é aviso fora de produção).
-- `pnpm build:prod` — `PUBLIC_ENV=production`: FALHA enquanto houver campo `bloqueante` (hoje: `essenza-residence.cartorio`). Comportamento esperado.
+- `pnpm build` — manifest check + astro check + grep WhatsApp + build + compliance (passa com pendências; dado `aviso` aparece marcado fora de produção).
+- `pnpm build:prod` — `PUBLIC_ENV=production`: FALHA se houver campo `bloqueante` (hoje nenhum: passa, com compliance estrito). O CI roda este build.
 - `pnpm seo:check` — valida o JSON-LD do `dist` (schema.org + rich results), falha com AggregateRating/Review.
 - `pnpm compliance` — roda só a varredura de compliance sobre o `dist` atual (`PUBLIC_ENV=production` para o modo estrito).
 - `pnpm manifest` — regenera o manifest após adicionar mídia (e a entrada em `scripts/media-meta.mjs`).

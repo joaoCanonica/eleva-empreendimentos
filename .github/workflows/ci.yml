@@ -25,11 +25,5 @@ jobs:
         run: pnpm build
       - name: JSON-LD (schema.org + rich results, sem AggregateRating/Review)
         run: pnpm seo:check
-      - name: Trava legal (produção só falha por campo bloqueante)
-        run: |
-          if PUBLIC_ENV=production pnpm exec astro build > prod.log 2>&1; then
-            echo "Build de produção liberado (nenhum bloqueante)."
-          else
-            grep -q "Build de produção bloqueado" prod.log || { cat prod.log; exit 1; }
-            echo "Produção bloqueada como esperado:"; grep "✖" prod.log || true
-          fi
+      - name: Build de produção + compliance estrito (guard falha com campo bloqueante)
+        run: pnpm build:prod
